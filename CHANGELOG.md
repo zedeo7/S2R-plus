@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 开发校验依赖 PyYAML 从 6.0.2 升级到 6.0.5（[PR #1](https://github.com/zedeo7/S2R-plus/pull/1)），纳入上游合并键回归修复与 base60 整数解析限制。
+
 ### Planned
 
 - 阶段 1：最小垂直切片（`.do` 解析 → 宏展开 → 本地 `.dta` → 数据管理 → `summarize` → `regress` → `predict`）。
