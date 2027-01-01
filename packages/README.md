@@ -1,6 +1,6 @@
 # R 包规划
 
-当前版本（v0.1.0）不包含可安装的 R 包。`packages/` 将按 [架构契约](../docs/architecture.md) 的边界承载以下包；命名对应关系见 [ADR-0001](../docs/decisions/0001-naming.md)。
+首个源码原型包含 `s2rparser`、`s2rdta`、`s2rruntime`、`s2rcmds` 和 `s2r`。安装顺序见 [仓库首页](../README.md)。包边界遵循 [架构契约](../docs/architecture.md)，命名见 [ADR-0001](../docs/decisions/0001-naming.md)。
 
 | 目录 | 职责 | 计划首次实现阶段 |
 |---|---|---|

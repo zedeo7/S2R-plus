@@ -1,0 +1,12 @@
+Package: s2rruntime
+Title: S2R+ Script Execution Runtime
+Version: 0.1.0.9000
+Authors@R: person("S2R+", "Contributors", email = "zedeo7@users.noreply.github.com", role = c("aut", "cre"))
+Description: Evaluates parsed Stata-style expressions, manages script state,
+    and dispatches registered commands with structured diagnostics.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.2)
+Imports:
+    s2rdta (>= 0.1.0.9000),
+    s2rparser (>= 0.1.0.9000)

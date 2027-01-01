@@ -1,0 +1,15 @@
+Package: s2rdta
+Title: Data Objects and Local DTA Files for S2R+
+Version: 0.1.0.9000
+Authors@R: person("S2R+", "contributors", email = "373599183+zedeo7@users.noreply.github.com", role = c("aut", "cre"))
+Description: Wraps tabular data for the S2R+ source interpreter and reads and
+    writes local Stata-format data using haven. Keeps the data frame's file
+    and column attributes and exposes tagged missing values to the interpreter.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports: haven (>= 2.5.3), utils
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/zedeo7/S2R-plus
+BugReports: https://github.com/zedeo7/S2R-plus/issues

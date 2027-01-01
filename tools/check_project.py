@@ -50,7 +50,7 @@ REQUIRED_FILES = [
     "tools/check_project.py",
 ]
 
-IGNORED_MARKDOWN_DIRS = {".git", ".venv", ".deps", "node_modules", "renv", "_site"}
+IGNORED_MARKDOWN_DIRS = {".git", ".venv", ".deps", ".local-r", "node_modules", "renv", "_site"}
 VALID_DOC_STATUSES = {"draft", "accepted", "superseded", "archived"}
 FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
 LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)\n]+)\)")
@@ -93,7 +93,7 @@ def check_readme_and_license(report):
         text = readme.read_text(encoding="utf-8")
         if not text.startswith("# S2R+\n"):
             fail(report, "README.md", "must start with the level-one heading: # S2R+")
-        for marker in ["尚无可安装的 R 运行时", "ADR-0001", "ADR-0002", "Apache License 2.0"]:
+        for marker in ["s2r::s2r_do", "ADR-0001", "ADR-0002", "Apache License 2.0"]:
             if marker not in text:
                 fail(report, "README.md", "missing expected content: " + marker)
     license_file = ROOT / "LICENSE"

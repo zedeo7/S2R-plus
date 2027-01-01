@@ -1,0 +1,7 @@
+export(s2r_data)
+export(s2r_data_metadata)
+export(s2r_missing_tag)
+export(s2r_read_dta)
+export(s2r_tagged_missing)
+export(s2r_write_dta)
+S3method(as.data.frame,s2r_data)

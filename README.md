@@ -6,7 +6,7 @@
 **以 R 为宿主，面向纯 Stata 源码生态的高覆盖兼容运行时。**
 
 > [!IMPORTANT]
-> 当前状态为 **Pre-alpha / 阶段 0**。本仓库目前交付项目章程、研究与实施基线、架构契约、兼容性指标和工作流；**尚无可安装的 R 运行时**。在首个可验证版本发布前，请勿将其用于论文、教学或生产分析。
+> 当前状态为 **Pre-alpha / M1 进行中**。本仓库包含可从源码安装的 R 原型，覆盖从本地 `.do` 和 `.dta` 到摘要、回归及预测的首条流程。语法范围、验证证据和后续工作见 [M1 规格](docs/specs/m1-runtime.md)。
 
 ## 项目要解决的问题
 
@@ -22,16 +22,24 @@
 4. **版本化语义。** 每个命令与选项都记录适用版本、兼容等级、依赖、测试状态和失败原因，并支持 `version` 与 `set version`。
 5. **可诊断的不支持。** 对失败给出精确阶段、原因、依赖类型和迁移建议；“不支持”不能是一句模糊报错。
 
-## 目标 API
+## 运行原型
 
-以下接口是设计稿，**尚未实现**；包名与原始方案的对应关系见 [ADR-0001](docs/decisions/0001-naming.md)。
+在仓库根目录运行以下 R 代码（R 4.2 或更高版本）。用自己的兼容脚本路径替换 `analysis.do`，并将脚本引用的数据放在相应路径。
 
 ```r
-s2r_do("analysis.do")
-s2r_repl()
-s2r_install_ado("package")
-s2r_compat_report("analysis.do")
+install.packages("haven", repos = "https://cloud.r-project.org")
+for (package in c("s2rparser", "s2rdta", "s2rruntime", "s2rcmds", "s2r")) {
+  install.packages(file.path("packages", package), repos = NULL, type = "source")
+}
+result <- s2r::s2r_do("analysis.do")
+result$diagnostics
 ```
+
+输入为本地 UTF-8 do 文件。`use` 的相对路径以 R 当前工作目录为基准。成功时可从 `result$data`、`result$r` 和 `result$e` 获取数据、摘要和估计结果。用 `Rscript tools/check_r_packages.R` 可在已安装 `haven` 和 `testthat` 的环境里复跑合成验收流程。
+
+R 侧可用 `s2rdta::s2r_write_dta(result$data, "output.dta")` 导出数据，默认保留已存在的同名文件。
+
+后续目标 API 包括 `s2r_repl()`、`s2r_install_ado()` 和 `s2r_compat_report()`。命名见 [ADR-0001](docs/decisions/0001-naming.md)。
 
 ## 硬边界
 
@@ -65,8 +73,8 @@ s2r_compat_report("analysis.do")
 | 里程碑 | 覆盖阶段 | 目标 |
 |---|---|---|
 | M0 基础与边界 | 阶段 0 | 章程、边界、KPI、许可证和工作流就绪。**已交付（[v0.1.0](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.0)）。** |
-| M1 端到端原型 | 阶段 1–2 | 跑通解析、宏展开、最小数据与统计命令的垂直切片，并固化解析器与运行时。**下一里程碑。** |
-| M2 数据、原语与估计 | 阶段 3–5 | 数据管理、`merge/append/reshape`、估计框架和高频统计命令。 |
+| M1 端到端原型 | 阶段 1–2 | 跑通解析、宏展开、最小数据与统计命令的垂直切片，并固化解析器与运行时。**进行中。** |
+| M2 数据、原语与估计 | 阶段 3–5 | 数据管理、`merge/append/reshape`、估计框架和高频统计命令。**已开始本地 DTA 读写。** |
 | M3 ado、内容与 Mata | 阶段 6–8 | ado 解释器、包安装与静态诊断、SMCL 帮助、Mata 子集。 |
 | M4 输出、兼容性与发布 | 阶段 9–12 | 图形、兼容性报告、测试体系、性能与 1.0 准备。 |
 | M5 可信执行基线 | 阶段 13–15 | 版本差分与迁移诊断、可复现运行包、不可信 ado 的权限模型。**后续规划。** |

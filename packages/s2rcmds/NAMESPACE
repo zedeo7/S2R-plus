@@ -1,0 +1,6 @@
+export(s2r_register_commands)
+importFrom(s2rdta,s2r_data)
+importFrom(s2rdta,s2r_read_dta)
+importFrom(s2rruntime,s2r_abort)
+importFrom(s2rruntime,s2r_eval)
+importFrom(s2rruntime,s2r_register)

@@ -12,6 +12,7 @@
 6. [后续开发步骤](future-development.md)：M5–M8、阶段 13–20 的延伸路线、依赖与退出条件。
 7. [决策记录](decisions/)：已接受的命名与指标等架构决策。
 8. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：完整背景与 12 个阶段的工作方案。
+9. [M1 原型运行时规格](specs/m1-runtime.md)：设计审查、运行范围、数值验证和固化清单。
 
 ## 文档约定
 

@@ -1,0 +1,17 @@
+Package: s2r
+Title: Run a Minimal Stata Source Workflow in R
+Version: 0.1.0.9000
+Authors@R: person("S2R+", "Contributors", email = "zedeo7@users.noreply.github.com", role = c("aut", "cre"))
+Description: Provides the entry point for the S2R+ source-compatible runtime.
+    Runs a small subset of do-files using an independent parser, runtime,
+    and command implementations.
+License: Apache License (== 2.0)
+Encoding: UTF-8
+Depends: R (>= 4.2.0)
+Imports:
+    s2rcmds (>= 0.1.0.9000),
+    s2rruntime (>= 0.1.0.9000)
+Suggests:
+    haven,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
