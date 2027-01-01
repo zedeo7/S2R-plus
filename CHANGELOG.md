@@ -18,6 +18,7 @@
 - ADR-0001（项目与包命名）和 ADR-0002（语料加权兼容率工作定义）。
 - Apache-2.0 许可证、商标声明、安全策略、贡献指南和行为准则。
 - GitHub Actions 仓库检查、Dependabot、issue 表单与 PR 模板。
+- M0–M4 里程碑与阶段 0–12 的 13 个阶段 epic issue。
 - 语料与 R 包目录的使用约定。
 
 ### Notes
