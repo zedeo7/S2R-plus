@@ -1,0 +1,59 @@
+name: 研究任务
+description: 提议语言、格式、数值、ado 生态或合规研究
+title: "[Research] "
+labels:
+  - "type:research"
+  - "needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        研究任务的目标是形成可评审的规范、证据或决策，而不是直接写实现。请只使用有合法来源的材料，不粘贴 Stata 手册、帮助文本、专有数据或商业 ado。
+
+  - type: textarea
+    id: question
+    attributes:
+      label: 研究问题
+      description: 用可回答的问题表述；明确什么证据会支持或推翻结论。
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: 背景与关联 issue
+      description: 说明影响的能力、包或阶段，并链接相关 issue/ADR。
+    validations:
+      required: true
+
+  - type: textarea
+    id: sources
+    attributes:
+      label: 拟使用来源与许可证
+      description: 列出来源类型、链接或许可证；尚未确认时写明如何确认。不要贴无权处理的原文。
+    validations:
+      required: true
+
+  - type: textarea
+    id: method
+    attributes:
+      label: 方法与产出
+      description: 计划如何抽样、验证或复现？预期产出是规范、ADR、测试向量、语料摘要还是原型？
+    validations:
+      required: true
+
+  - type: textarea
+    id: decision
+    attributes:
+      label: 需要做出的决定
+      description: 可选。说明需要维护者或社区裁决的选项及影响。
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 研究不以调用 Stata 内核、加载插件或复制专有内容为手段。
+          required: true
+        - label: 内容不含凭据、个人数据或未获许可的材料。
+          required: true

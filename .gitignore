@@ -1,0 +1,35 @@
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+renv/library/
+renv/staging/
+
+# Python validation tooling
+.venv/
+.deps/
+__pycache__/
+*.py[cod]
+
+# Build and site output
+_site/
+docs/_book/
+*.Rcheck/
+*.tar.gz
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local scratch work
+tmp/
+.scratch/

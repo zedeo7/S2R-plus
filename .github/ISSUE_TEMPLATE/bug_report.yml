@@ -1,0 +1,95 @@
+name: 兼容性缺陷
+description: 报告可复现的解析、语义、数值或诊断错误
+title: "[Bug] "
+labels:
+  - "type:bug"
+  - "needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢报告。请先移除凭据、个人数据和任何无权公开的 Stata 内容。不要提交 Stata 可执行文件、`.plugin`、手册、帮助文件或商业 ado。
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题摘要
+      description: 用一两句话说明哪个能力在什么条件下出错。
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 最小复现
+      description: 提供可合成的小型数据、`.do` 片段、命令和运行方式。使用代码块。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为
+      description: 说明依据的规范、Stata 版本或文档结论（只引用自己的总结，不粘贴手册）。
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为
+      description: 包括输出、结果差异、错误码或“静默错误”的表现。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: 影响领域
+      options:
+        - do 前端 / 宏 / 解析
+        - 表达式求值
+        - 数据模型或 .dta
+        - 原语或统计命令
+        - ado 解释器或包安装
+        - 估计后流程
+        - 图形 / 日志 / 输出
+        - 兼容报告或入口
+        - 其他
+    validations:
+      required: true
+
+  - type: input
+    id: s2r_version
+    attributes:
+      label: S2R+ 版本或 commit
+      placeholder: 例如 v0.1.0 或 commit hash
+    validations:
+      required: true
+
+  - type: input
+    id: stata_version
+    attributes:
+      label: 目标 Stata 版本
+      description: 若涉及版本切换，请写明 version / set version 设置。
+      placeholder: 例如 Stata 17.0
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断、日志与补充信息
+      description: 可选。提供错误输出、环境信息或已尝试的规避方式。
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已移除凭据、个人数据和机密内容。
+          required: true
+        - label: 复现材料有权公开，且不包含 Stata 专有数据、手册、帮助或商业 ado。
+          required: true
+        - label: 已搜索现有 issue，未发现同一问题的明确重复报告。
+          required: true

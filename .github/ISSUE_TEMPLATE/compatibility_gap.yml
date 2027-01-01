@@ -1,0 +1,98 @@
+name: 兼容性缺口 / 生态需求
+description: 记录尚未支持的 Stata 命令、选项、ado 或内容能力
+title: "[Compat] "
+labels:
+  - "type:compat-gap"
+  - "needs-triage"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请优先描述真实使用场景与频率，而不是只给命令名。仅提供自己有权公开的最小片段；不要粘贴 Stata 手册、SMCL 帮助、商业 ado 或专有数据。
+
+  - type: input
+    id: capability
+    attributes:
+      label: 命令、选项或能力
+      placeholder: 例如 regress, robust；或一个 ado 命令名
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: 使用示例
+      description: 提供最小、可合成的 Stata 代码片段及期望结果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 语料或使用证据
+      description: 说明它在多少文件或调用中出现、来源或许可证，或为何对研究流程重要。不要提交无权再分发的内容。
+    validations:
+      required: true
+
+  - type: dropdown
+    id: target_level
+    attributes:
+      label: 期望兼容等级
+      options:
+        - L0 解析
+        - L1 数据管理与控制流语义等价
+        - L2 核心统计数值等价
+        - L3 纯 Stata ado 可解释执行
+        - L4 估计后、图形、SMCL、SSC 流程可运行
+        - L5 Mata 子集、文件、日志、输出可运行
+        - 不确定，需要维护者评估
+    validations:
+      required: true
+
+  - type: input
+    id: stata_version
+    attributes:
+      label: 目标 Stata 版本
+      placeholder: 例如 Stata 16.1、17.0 或 18
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dependencies
+    attributes:
+      label: 已知依赖类型
+      multiple: true
+      options:
+        - 纯 Stata 源码 / 内建命令
+        - ado 源码命令
+        - Mata
+        - 二进制插件 .plugin
+        - Java 或外部程序
+        - SSC 或第三方 ado 包
+        - 不确定
+    validations:
+      required: true
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: 对工作流的影响
+      description: 没有它时哪个研究步骤无法进行？是否有可接受的迁移替代？
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的实现路径或规范要点
+      description: 可选。可说明应由 ado 解释器处理，还是需要新的 R 原语。
+
+  - type: checkboxes
+    id: confirmations
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 内容不含凭据、个人数据、Stata 手册/帮助、专有数据或商业 ado。
+          required: true
+        - label: 已说明证据来源与许可证；无法确认许可证的部分未贴原文。
+          required: true
