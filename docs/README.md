@@ -8,9 +8,10 @@
 2. [兼容性规范](compatibility.md)：兼容等级、能力记录、语料加权指标与容差。
 3. [架构契约](architecture.md)：分层、包边界、状态模型、扩展机制和诊断。
 4. [工作流](workflow.md)：从语料发现到发布与复测的端到端流程，以及 GitHub 协作方式。
-5. [路线图](roadmap.md)：M0–M4 里程碑、阶段交付与退出条件。
-6. [决策记录](decisions/)：已接受的命名与指标等架构决策。
-7. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：完整背景与 12 个阶段的工作方案。
+5. [路线图](roadmap.md)：M0–M4 主线里程碑、阶段交付与退出条件。
+6. [后续开发步骤](future-development.md)：M5–M8、阶段 13–20 的延伸路线、依赖与退出条件。
+7. [决策记录](decisions/)：已接受的命名与指标等架构决策。
+8. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：完整背景与 12 个阶段的工作方案。
 
 ## 文档约定
 

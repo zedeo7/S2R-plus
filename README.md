@@ -69,8 +69,14 @@ s2r_compat_report("analysis.do")
 | M2 数据、原语与估计 | 阶段 3–5 | 数据管理、`merge/append/reshape`、估计框架和高频统计命令。 |
 | M3 ado、内容与 Mata | 阶段 6–8 | ado 解释器、包安装与静态诊断、SMCL 帮助、Mata 子集。 |
 | M4 输出、兼容性与发布 | 阶段 9–12 | 图形、兼容性报告、测试体系、性能与 1.0 准备。 |
+| M5 可信执行基线 | 阶段 13–15 | 版本差分与迁移诊断、可复现运行包、不可信 ado 的权限模型。**后续规划。** |
+| M6 深度分析与出版输出 | 阶段 16–17 | 估计与推断能力深化、可发表图形与表格工作流。**后续规划。** |
+| M7 生态与规模 | 阶段 18–19 | 受管 SSC 供应链与兼容加速器、规模与性能后端。**后续规划。** |
+| M8 迁移体验与生态认证 | 阶段 20 | 迁移工作台、编辑器/Notebook 集成、扩展 API 与认证。**后续规划。** |
 
 各阶段交付与退出条件见 [路线图](docs/roadmap.md)，日常执行方式见 [工作流](docs/workflow.md)。阶段 issue 与里程碑用于跟踪实施，不从“支持命令个数”推断兼容率。
+
+阶段 13–20 的深化步骤、依赖关系与退出条件见 [后续开发步骤](docs/future-development.md)；它们不改变阶段 0–12 的主线门槛或硬边界。
 
 ## 仓库导航
 
@@ -81,7 +87,8 @@ s2r_compat_report("analysis.do")
 | [架构契约](docs/architecture.md) | 分层、包边界、依赖方向、会话状态和诊断模型。 |
 | [兼容性规范](docs/compatibility.md) | 兼容等级、能力记录、语料加权指标、容差和报告字段。 |
 | [工作流](docs/workflow.md) | 从语料发现到规格、实现、验证、发布和复测的端到端流程。 |
-| [路线图](docs/roadmap.md) | M0–M4 里程碑、13 个阶段与退出条件。 |
+| [路线图](docs/roadmap.md) | M0–M4 主线里程碑、13 个阶段与退出条件。 |
+| [后续开发步骤](docs/future-development.md) | M5–M8 与阶段 13–20 的延伸开发步骤、依赖和验收标准。 |
 | [ADR-0001](docs/decisions/0001-naming.md) | S2R+、SCR 与 `s2r*` 包命名空间。 |
 | [ADR-0002](docs/decisions/0002-compatibility-metric.md) | 语料加权兼容率的工作定义与防止指标失真的规则。 |
 | [包规划](packages/README.md) | R 包目录约定与当前实现状态。 |

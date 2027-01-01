@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- 后续开发步骤文档（阶段 13–20 / M5–M8）：版本差分与迁移、可复现运行包、权限化执行、估计与出版输出、受管 SSC 供应链、规模与性能、迁移工作台与生态认证。
+- 与阶段 13–20 对应的 GitHub 里程碑和阶段 epic issue。
+
 ### Changed
 
 - 开发校验依赖 PyYAML 从 6.0.2 升级到 6.0.5（[PR #1](https://github.com/zedeo7/S2R-plus/pull/1)），纳入上游合并键回归修复与 base60 整数解析限制。
