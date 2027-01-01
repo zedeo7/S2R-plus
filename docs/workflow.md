@@ -161,7 +161,7 @@ flowchart LR
 | 文档与仓库检查 | [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) | 已启用 | 校验必需文件、Markdown 本地链接、YAML、front matter、issue 表单与工作流基本结构。 |
 | 依赖更新 | [`.github/dependabot.yml`](../.github/dependabot.yml) | 已启用 | 每周检查 GitHub Actions 与 Python 校验依赖更新。 |
 | issue/PR 结构 | `.github/ISSUE_TEMPLATE/`、`.github/PULL_REQUEST_TEMPLATE.md` | 已启用 | 让问题、兼容缺口与评审证据完整。 |
-| R 包测试矩阵 | 待首个包落地 | 计划 | `R CMD check`、testthat、依赖方向检查；不调用 Stata。 |
+| R 包测试矩阵 | [`tools/check_r_packages.R`](../tools/check_r_packages.R) | 已配置 | Linux 和 Windows 的 `R CMD check`、testthat、依赖方向检查，均在 R 环境执行。 |
 | 语料基线与兼容报告 | 待 `s2rcompat` 落地 | 计划 | 对冻结快照生成 WCR、BoundaryShare 与分项；公开 JSON/Markdown。 |
 | 文档站与外部链接检查 | 待文档规模需要时 | 可选 | 构建文档并检查失效链接；失败策略需固定。 |
 | 发布自动化 | 待首组包达到发布条件 | 计划 | 校验版本一致性、构建产物并生成发布说明。 |

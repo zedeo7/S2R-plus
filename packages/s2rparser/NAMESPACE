@@ -1,0 +1,4 @@
+export(s2r_parse_script)
+export(s2r_expand_macros)
+export(s2r_parse_command)
+export(s2r_parse_expression)

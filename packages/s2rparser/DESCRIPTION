@@ -1,0 +1,13 @@
+Package: s2rparser
+Type: Package
+Title: Front End for the S2R+ Runtime
+Version: 0.1.0.9000
+Authors@R: person("S2R+", "contributors", email = "zedeo7@users.noreply.github.com", role = c("aut", "cre"))
+Description: Processes do-file statements, expands macros and constructs
+    structured command and expression syntax trees for the S2R+ runtime.
+License: Apache License (== 2.0)
+Encoding: UTF-8
+Depends: R (>= 4.0.0)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/zedeo7/S2R-plus
