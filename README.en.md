@@ -7,6 +7,7 @@
 [简体中文](README.md) · English
 
 [![GitHub Actions](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml)
+[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-blue.svg)](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 S2R+ is an independent Stata source compatibility runtime. It parses local `.do` files, expands macros one statement at a time, and runs supported commands in R. The current prototype reads local `.dta` data, creates and replaces variables, shapes data with `count`, `sort`, `keep`, and `drop`, computes summaries, fits ordinary least squares models, and generates predictions. The runtime runs without a Stata installation.
@@ -37,6 +38,8 @@ for (package in packages) {
   install.packages(file.path("packages", package), repos = NULL, type = "source")
 }
 ```
+
+You can also download the five source packages from the [v0.1.1 release page](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1) and install them in the order above.
 
 ## Run a complete example
 
@@ -157,3 +160,41 @@ The checker builds, tests, and installs each package in dependency order. GitHub
 ## License
 
 The code and documentation are licensed under the [Apache License 2.0](LICENSE). S2R+ is an independent, unofficial project. “Stata” is a trademark of StataCorp LLC. See [NOTICE](NOTICE) for the trademark and affiliation statement.
+
+## Progress
+
+> Last updated: 2027-01-02 · Current version: [v0.1.1](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1). ✅ Done · 🟡 In progress · ⬜ Not started. Full checklist, status sources, and maintenance notes: [Progress and workflow (Chinese)](docs/progress.md).
+
+```mermaid
+flowchart TD
+    subgraph TECH["Technical track"]
+        M0["✅ M0 · Foundations & boundaries<br/>Stage 0 · v0.1.0"] --> M1["🟡 M1 · End-to-end prototype<br/>Stage 1 shipped · Stage 2 in progress"]
+        M1 --> M2["🟡 M2 · Data, primitives & estimation<br/>First Stage 3–5 subsets shipped"]
+        M2 --> M3["⬜ M3 · ado, content & Mata<br/>Stages 6–8"]
+        M3 --> M4["⬜ M4 · Output, compatibility & release<br/>Stages 9–12"]
+        M4 --> M5["⬜ M5–M8 · Later depth<br/>Stages 13–20"]
+        M5 --> M9["⬜ M9–M12 · Multi-source<br/>Stages 21–28 · SPSS / SAS"]
+    end
+    subgraph PRODUCT["Product track"]
+        W["✅ Workbench prototype<br/>Import · Clean · Analyze · Report · v0.1.1"] --> P["⬜ Workbench productization<br/>Projects · Installer · Usability baseline"]
+    end
+    M2 --> W
+    classDef done fill:#d1fae5,stroke:#047857,color:#064e3b;
+    classDef doing fill:#fef3c7,stroke:#b45309,color:#78350f;
+    classDef todo fill:#f1f5f9,stroke:#94a3b8,color:#334155;
+    class M0,W done;
+    class M1,M2 doing;
+    class P,M3,M4,M5,M9 todo;
+```
+
+**Stage checklist**
+
+- [x] M0 foundations and boundaries (v0.1.0)
+- [x] Stage 1 minimal vertical slice: the R source runtime prototype
+- [x] First Stage 3 data-management subset: `append`/`merge`/`reshape` and `count`/`sort`/`keep`/`drop`
+- [x] Workbench prototype and native summary kernel (v0.1.1)
+- [ ] Stage 2 parser and runtime hardening (in progress)
+- [ ] Stage 4 primitive commands and Stage 5 estimation framework (in progress)
+- [ ] Workbench productization: projects, installer, usability baseline
+- [ ] M3, M4, and later stages 6–20
+- [ ] Multi-source extension, stages 21–28 (SPSS / SAS)

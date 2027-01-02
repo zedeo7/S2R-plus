@@ -4,8 +4,17 @@
 
 ## [Unreleased]
 
+### Planned
+
+- 阶段 2：解析器与运行时契约的正式实现。
+- 建立可公开验证的语料清单与基线报告；工作台产品化与安装器仍待规划。
+
+## [0.1.1] - 2027-01-02
+
 ### Added
 
+- 五个 R 包（含 `s2r` meta 包）统一发布为 0.1.1，并在 [v0.1.1 发布页](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1) 提供五个源码包归档与校验值。
+- 可打钩的[推进进度与流程](docs/progress.md)，以及 README 末尾同步的中英文流程图和阶段清单，展示 M0–M12、产品线与当前版本状态。
 - 数据整理命令 `count`、`sort`、`keep` 和 `drop` 的首批子集，包含 `if/in` 选行、稳定排序、列选择、元数据与估计样本对齐，以及明确的原因码。[规格](docs/specs/data-shaping.md)
 - 工作台两组均值比较：双侧 Welch t 检验、分组统计、箱线图、均值差与 95% 置信区间，以及双语 HTML 报告；工作台直接调用 R `stats::t.test()`，不改变运行时 `ttest` 命令范围。[工作台规格](docs/specs/beginner-workbench.md)
 - `summarize` 的可选原生数值摘要内核：x86-64 下的 C + SSE2 汇编平方偏差循环、其他平台的 C 循环和纯 R 回退，并提供可复现基准。[ADR-0006](docs/decisions/0006-native-summary-kernel.md) · [基准结果](docs/benchmarks/summary-kernel.md)
@@ -20,13 +29,10 @@
 
 ### Changed
 
+- 所有包版本从 `0.1.0.9000` 提升到 `0.1.1`，内部依赖最低版本同步更新；`tools/check_project.py` 增加包版本、内部依赖与 `CHANGELOG.md` 的一致性检查。
 - 无权重 `summarize` 改用共享的数值摘要入口；在可用平台上使用原生内核，结果与纯 R 参考实现按数值容差核对。
 - 开发校验依赖 PyYAML 从 6.0.2 升级到 6.0.5（[PR #1](https://github.com/zedeo7/S2R-plus/pull/1)），纳入上游合并键回归修复与 base60 整数解析限制。
-
-### Planned
-
-- 阶段 2：解析器与运行时契约的正式实现。
-- 建立可公开验证的语料清单、基线报告与首个 R 包。
+- README 增加版本徽章、v0.1.1 源码包安装说明与中英文进度流程图；`s2rcmds` 包描述和基准记录的版本说明同步更新。
 
 ## [0.1.0] - 2026-01-01
 

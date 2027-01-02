@@ -50,6 +50,8 @@ REQUIRED_FILES = [
     "tools/check_project.py",
 ]
 
+PACKAGES = ["s2rparser", "s2rdta", "s2rruntime", "s2rcmds", "s2r"]
+
 IGNORED_MARKDOWN_DIRS = {".git", ".venv", ".deps", ".local-r", "node_modules", "renv", "_site"}
 VALID_DOC_STATUSES = {"draft", "accepted", "superseded", "archived"}
 FRONT_MATTER_RE = re.compile(r"\A---\r?\n(.*?)\r?\n---\r?\n", re.DOTALL)
@@ -397,6 +399,51 @@ def check_local_links(report):
                 fail(report, rel.as_posix(), "broken local link: " + target)
 
 
+def check_package_versions(report):
+    versions = {}
+    internal_imports = {}
+    for package in PACKAGES:
+        rel = "packages/" + package + "/DESCRIPTION"
+        path = ROOT / rel
+        if not path.is_file():
+            fail(report, rel, "DESCRIPTION is missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        match = re.search(r"(?m)^Version:\s*(\S+)\s*$", text)
+        if not match:
+            fail(report, rel, "Version field is missing")
+            continue
+        versions[package] = match.group(1)
+        imports = re.search(r"(?m)^Imports:\s*(.*(?:\n[ \t]+.*)*)", text)
+        if imports:
+            for dependency, minimum in re.findall(r"(s2r\w+)\s*\(>=\s*([^)]+)\)", imports.group(1)):
+                internal_imports.setdefault(package, {})[dependency] = minimum.strip()
+    if not versions:
+        return
+    distinct = sorted(set(versions.values()))
+    if len(distinct) != 1:
+        fail(report, "packages/*/DESCRIPTION", "package versions disagree: " + ", ".join(
+            package + "=" + version for package, version in sorted(versions.items())
+        ))
+        return
+    version = distinct[0]
+    report["package_version"] = version
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    if version.endswith(".9000"):
+        if "## [Unreleased]" not in changelog:
+            fail(report, "CHANGELOG.md", "development version requires an Unreleased section")
+    elif "## [" + version + "]" not in changelog:
+        fail(report, "CHANGELOG.md", "missing release section for package version " + version)
+    for package, dependencies in sorted(internal_imports.items()):
+        for dependency, minimum in sorted(dependencies.items()):
+            if minimum != version:
+                fail(
+                    report,
+                    "packages/" + package + "/DESCRIPTION",
+                    "internal dependency " + dependency + " requires >= " + minimum + ", expected " + version,
+                )
+
+
 def main():
     report = {"errors": [], "yaml_files": 0, "docs": 0, "local_links": 0}
     check_required_files(report)
@@ -406,6 +453,7 @@ def main():
     check_dependabot(report)
     check_issue_forms(report)
     check_local_links(report)
+    check_package_versions(report)
     if report["errors"]:
         print("Repository checks failed with " + str(len(report["errors"])) + " error(s):", file=sys.stderr)
         for rel, message in report["errors"]:
@@ -416,7 +464,8 @@ def main():
         + str(len(REQUIRED_FILES)) + " required files, "
         + str(report["yaml_files"]) + " YAML files, "
         + str(report["docs"]) + " docs with front matter, "
-        + str(report["local_links"]) + " local links."
+        + str(report["local_links"]) + " local links, all packages at "
+        + str(report.get("package_version", "unknown")) + "."
     )
     return 0
 
