@@ -2,7 +2,7 @@
 
 <img src="docs/assets/s2r-icon.png" alt="S2R+ icon with code brackets around a bar chart" width="112" height="112">
 
-**Run supported Stata source workflows in R**
+**Replace Stata workflows with R and make data analysis accessible to beginners**
 
 [简体中文](README.md) · English
 
@@ -10,6 +10,8 @@
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 S2R+ is an independent Stata source compatibility runtime. It parses local `.do` files, expands macros one statement at a time, and runs supported commands in R. The current prototype reads local `.dta` data, creates and replaces variables, computes summaries, fits ordinary least squares models, and generates predictions. The runtime runs without a Stata installation.
+
+The long-term goal is to replace complete Stata analysis workflows with R. A planned bilingual, no-code workbench will guide beginners through data import, cleaning, analysis, visualization, reporting, and project replay. It will share the R computation engine with the script migration path. Source compatibility, workflow replacement, and completion of beginner tasks will each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
 
 > [!IMPORTANT]
 > **Pre-alpha · M1 prototype.** Test coverage defines the current compatibility scope. Use synthetic data and trusted scripts to evaluate migration. For research or production results, verify numerical output and behavior against the original workflow. [M1 prototype specification](docs/specs/m1-runtime.md)

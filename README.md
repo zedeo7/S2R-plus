@@ -2,7 +2,7 @@
 
 <img src="docs/assets/s2r-icon.png" alt="S2R+ 图标：代码尖括号环绕统计柱形" width="112" height="112">
 
-**在 R 中运行受支持的 Stata 源码工作流**
+**用 R 承接 Stata 分析流程，为零基础用户打造数据分析工作台**
 
 简体中文 · [English](README.en.md)
 
@@ -10,6 +10,8 @@
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文件，按语句展开宏，并在 R 中执行受支持的命令。当前原型可以读取本地 `.dta` 数据、生成和替换变量、计算摘要、拟合普通最小二乘回归并生成预测。运行时无需安装 Stata。
+
+项目的长期目标是用 R 完整承接 Stata 分析工作流。规划中的双语零代码工作台将引导用户完成导入、清洗、分析、绘图、报告和项目回放，并为现有脚本提供迁移入口。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
 
 > [!IMPORTANT]
 > **Pre-alpha · M1 原型。** 兼容范围以项目测试为准。适合用合成数据和可信脚本评估迁移可行性。涉及研究或生产结果时，请对照原流程验证数值和语义。[M1 原型规格](docs/specs/m1-runtime.md)
