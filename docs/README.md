@@ -19,6 +19,7 @@
 13. [多来源开发步骤](multi-source-roadmap.md)：阶段 21–28 的 SPSS、SAS 数据导入、源码兼容、统一工作台和发布验收。
 14. [数据整理命令规格](specs/data-shaping.md)：`count`、`sort`、`keep` 和 `drop` 的语法、排序、元数据与诊断。
 15. [原生摘要内核 ADR](decisions/0006-native-summary-kernel.md) 与 [基准结果](benchmarks/summary-kernel.md)：可选 C/SSE2 内核、纯 R 回退和实测限制。
+16. [推进进度与流程](progress.md)：可打钩的里程碑流程图、阶段清单与当前版本状态。
 
 ## 文档约定
 

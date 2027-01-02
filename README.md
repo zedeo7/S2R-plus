@@ -7,6 +7,7 @@
 简体中文 · [English](README.en.md)
 
 [![GitHub Actions](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml)
+[![Version 0.1.1](https://img.shields.io/badge/version-0.1.1-blue.svg)](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
 S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文件，按语句展开宏，并在 R 中执行受支持的命令。当前原型可以读取本地 `.dta` 数据、生成和替换变量、使用 `count`/`sort`/`keep`/`drop` 整理数据、计算摘要、拟合普通最小二乘回归并生成预测。运行时无需安装 Stata。
@@ -37,6 +38,8 @@ for (package in packages) {
   install.packages(file.path("packages", package), repos = NULL, type = "source")
 }
 ```
+
+也可以从 [v0.1.1 发布页](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1) 下载五个源码包，按上述顺序安装。
 
 ## 运行一个完整示例
 
@@ -157,3 +160,41 @@ Rscript tools/check_r_packages.R
 ## 许可证
 
 代码与文档采用 [Apache License 2.0](LICENSE)。S2R+ 是独立的非官方项目。“Stata”是 StataCorp LLC 的商标。商标和项目关系声明见 [NOTICE](NOTICE)。
+
+## 推进进度
+
+> 最后更新：2027-01-02 · 当前版本：[v0.1.1](https://github.com/zedeo7/S2R-plus/releases/tag/v0.1.1)。✅ 已完成 · 🟡 进行中 · ⬜ 尚未开始。完整清单、状态依据与维护方式见[推进进度与流程](docs/progress.md)。
+
+```mermaid
+flowchart TD
+    subgraph TECH["技术主线"]
+        M0["✅ M0 · 基础与边界<br/>阶段 0 · v0.1.0"] --> M1["🟡 M1 · 端到端原型<br/>阶段 1 已交付 · 阶段 2 进行中"]
+        M1 --> M2["🟡 M2 · 数据、原语与估计<br/>阶段 3–5 首批子集已交付"]
+        M2 --> M3["⬜ M3 · ado、内容与 Mata<br/>阶段 6–8"]
+        M3 --> M4["⬜ M4 · 输出、兼容性与发布<br/>阶段 9–12"]
+        M4 --> M5["⬜ M5–M8 · 后续深化<br/>阶段 13–20"]
+        M5 --> M9["⬜ M9–M12 · 多来源<br/>阶段 21–28 · SPSS / SAS"]
+    end
+    subgraph PRODUCT["产品线"]
+        W["✅ 入门工作台原型<br/>导入 · 清洗 · 分析 · 报告 · v0.1.1"] --> P["⬜ 工作台产品化<br/>项目保存 · 安装器 · 可用性验收"]
+    end
+    M2 --> W
+    classDef done fill:#d1fae5,stroke:#047857,color:#064e3b;
+    classDef doing fill:#fef3c7,stroke:#b45309,color:#78350f;
+    classDef todo fill:#f1f5f9,stroke:#94a3b8,color:#334155;
+    class M0,W done;
+    class M1,M2 doing;
+    class P,M3,M4,M5,M9 todo;
+```
+
+**阶段清单**
+
+- [x] M0 基础与边界（v0.1.0）
+- [x] 阶段 1 最小垂直切片：R 源码运行时原型
+- [x] 阶段 3 数据管理首批子集：`append`/`merge`/`reshape` 与 `count`/`sort`/`keep`/`drop`
+- [x] 入门工作台原型与原生摘要内核（v0.1.1）
+- [ ] 阶段 2 解析器与运行时固化（进行中）
+- [ ] 阶段 4 原语命令集与阶段 5 估计框架（进行中）
+- [ ] 工作台产品化：项目保存、安装器、可用性验收
+- [ ] M3、M4 与后续阶段 6–20
+- [ ] 多来源扩展阶段 21–28（SPSS / SAS）

@@ -1,7 +1,7 @@
 Package: s2rparser
 Type: Package
 Title: Front End for the S2R+ Runtime
-Version: 0.1.0.9000
+Version: 0.1.1
 Authors@R: person("S2R+", "contributors", email = "zedeo7@users.noreply.github.com", role = c("aut", "cre"))
 Description: Processes do-file statements, expands macros and constructs
     structured command and expression syntax trees for the S2R+ runtime.

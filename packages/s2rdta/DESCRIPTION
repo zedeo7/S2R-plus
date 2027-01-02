@@ -1,6 +1,6 @@
 Package: s2rdta
 Title: Data Objects and Local DTA Files for S2R+
-Version: 0.1.0.9000
+Version: 0.1.1
 Authors@R: person("S2R+", "contributors", email = "373599183+zedeo7@users.noreply.github.com", role = c("aut", "cre"))
 Description: Wraps tabular data for the S2R+ source interpreter and reads and
     writes local Stata-format data using haven. Keeps the data frame's file

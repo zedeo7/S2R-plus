@@ -1,14 +1,16 @@
 Package: s2rcmds
 Title: Core Data and Statistics Commands for S2R+
-Version: 0.1.0.9000
+Version: 0.1.1
 Authors@R: person("S2R+", "contributors", email = "373599183+zedeo7@users.noreply.github.com", role = c("aut", "cre"))
-Description: Registers a small set of data management and ordinary least
+Description: Registers data management, shaping, summary and ordinary least
     squares commands with the S2R+ interpreter. Includes typed column
-    assignment, unweighted summary statistics and linear predictions.
+    assignment, row and column shaping (count, sort, keep, drop), unweighted
+    summary statistics with an optional native kernel and pure R fallback, and
+    linear predictions.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Depends: R (>= 4.2.0)
-Imports: s2rdta (>= 0.1.0.9000), s2rruntime (>= 0.1.0.9000), stats, tools
+Imports: s2rdta (>= 0.1.1), s2rruntime (>= 0.1.1), stats, tools
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
 URL: https://github.com/zedeo7/S2R-plus

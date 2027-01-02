@@ -15,7 +15,7 @@ language: zh-CN
 - 记录时间：2027-01-02 12:42 CST（Asia/Shanghai）
 - R：R version 4.5.3 (2026-03-11 ucrt)，平台 `x86_64-w64-mingw32`
 - CPU：`AMD64 Family 25 Model 33 Stepping 0, AuthenticAMD`
-- 包版本：`s2rcmds 0.1.0.9000`、`s2rruntime 0.1.0.9000`、`s2rdta 0.1.0.9000`
+- 包版本：`s2rcmds 0.1.0.9000`、`s2rruntime 0.1.0.9000`、`s2rdta 0.1.0.9000`（记录时为开发版本；随后发布的 v0.1.1 使用同一内核实现）
 - 数据：`rnorm(n) * 1e3 + 1e8`。`n >= 100` 时第 100 行为 `NA`，`n >= 200` 时第 200 行为 `Inf`。
 - 计时：每项取 7 个批次的中位数；每批自适应重复，直到耗时至少 0.2 秒。单位为每次调用的毫秒数。
 - 两个引擎在计时前都核对统计结果一致（容差 `1e-9`）；`quietly summarize x` 的 `r(mean)` 也与内核参考值核对。
