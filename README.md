@@ -9,9 +9,9 @@
 [![GitHub Actions](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文件，按语句展开宏，并在 R 中执行受支持的命令。当前原型可以读取本地 `.dta` 数据、生成和替换变量、计算摘要、拟合普通最小二乘回归并生成预测。运行时无需安装 Stata。
+S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文件，按语句展开宏，并在 R 中执行受支持的命令。当前原型可以读取本地 `.dta` 数据、生成和替换变量、使用 `count`/`sort`/`keep`/`drop` 整理数据、计算摘要、拟合普通最小二乘回归并生成预测。运行时无需安装 Stata。
 
-项目的长期目标是用 R 完整承接 Stata 分析工作流。双语零代码工作台初版覆盖导入、清洗、分析、绘图与报告。项目回放和现有脚本迁移入口在后续阶段扩展。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
+项目的长期目标是用 R 完整承接 Stata 分析工作流。双语零代码工作台初版覆盖导入、清洗、分析（含两组均值比较）、绘图与报告。项目回放和现有脚本迁移入口在后续阶段扩展。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
 
 阶段 21–28 规划了 SPSS 与 SAS 数据导入、`.sps`/`.sas` 源码预检和受验证的命令子集，最终接入同一工作台。[多来源开发步骤](docs/multi-source-roadmap.md)
 
@@ -85,6 +85,37 @@ as.double(as.data.frame(result$data)$fitted)  # 5 8 11 14 17 20
 
 遇到失败时，先查看 `result$diagnostics`。`s2r_do()` 默认遇到首个未捕获的命令错误即停止。设置 `stop_on_error = FALSE` 可继续执行后续命令并收集诊断。脚本级前端错误会在执行命令前终止。[`s2r_execute()` 参考](packages/s2rruntime/man/s2r_execute.Rd)
 
+## 数据整理、两组比较与摘要内核
+
+### 数据整理命令
+
+`count`、`sort`、`keep` 和 `drop` 可直接用于 `.do` 脚本。下面的示例延续上一节的合成数据：
+
+```r
+shaping_script <- file.path(demo_dir, "shaping.do")
+writeLines(c(
+  sprintf('use "%s", clear', normalizePath(dta, winslash = "/")),
+  "sort y x",
+  "keep if x >= 2",
+  "count if y >= 12",
+  "quietly summarize y"
+), shaping_script)
+
+shaped <- s2r::s2r_do(shaping_script)
+as.data.frame(shaped$data)   # x 为 2..6，y 为 6、12、14、17、20
+shaped$r$mean                # 13.8；count 的 r(N) 已被随后的 summarize 更新
+```
+
+`sort` 支持多键稳定排序；数值缺失按 `.`、`.a`…`.z` 排列，字符按 UTF-8 编码单元排序。`keep` 和 `drop` 可用 `if/in` 选行，或用变量列表选列；行选择会同步 `e(sample)`，元数据随数据集和保留列保留。完整语法、排序细节、零行结果和错误原因码见[数据整理命令规格](docs/specs/data-shaping.md)。
+
+### 工作台两组均值比较
+
+在分析页勾选 **比较两组均值（Welch t 检验）**，选择数值结果变量和恰好包含两组的分组变量，即可得到分组统计、均值差与 95% 置信区间、箱线图和双语 HTML 报告。工作台直接调用 R `stats::t.test(var.equal = FALSE)`；内置练习数据的 `group` 有三组，比较时请载入恰有两组的数据。详见[工作台规格](docs/specs/beginner-workbench.md)。
+
+### 可选原生摘要内核
+
+`summarize` 在 x86-64 GNU/Clang 下使用 C + SSE2 汇编内核；其他平台使用 C 循环，运行时在原生例程不可用时自动回退纯 R，也可通过 `options(s2r.summary.engine = "r")` 强制使用纯 R。当前 Windows x86-64 基准中，内核本身在 1 万行以上约为纯 R 的 2.2–2.4 倍；端到端 `summarize` 在 10 万至 500 万行约为 1.4–1.8 倍，小数据主要受解析和调度开销影响。这些数字来自单台机器，不构成跨平台性能承诺。详见 [ADR-0006](docs/decisions/0006-native-summary-kernel.md) 与[基准记录](docs/benchmarks/summary-kernel.md)。
+
 ## 当前支持范围
 
 | 能力 | 已实现的原型范围 |
@@ -96,8 +127,6 @@ as.double(as.data.frame(result$data)$fitted)  # 5 8 11 14 17 20
 | R 侧导出 | `s2r_write_dta()` 默认写 DTA 14。标签、显示格式、扩展缺失和时间戳的往返有测试。写入 notes 需要 `haven >= 2.6.0` |
 
 `version` 可记录脚本语境，跨版本行为仍需单独验证。通用 `.ado` 执行、SSC 安装、Mata 子集、图形和兼容报告属于后续阶段。二进制 `.plugin`、完整 Mata 和分发 Stata 专有内容超出项目范围。现有原型适用于可信本地输入，权限隔离仍在规划中。[原型规格](docs/specs/m1-runtime.md) · [DTA 写入参考](packages/s2rdta/man/s2r_write_dta.Rd) · [安全策略](SECURITY.md)
-
-数值摘要内核的决策、回退契约和当前硬件上的实测结果分别见 [ADR-0006](docs/decisions/0006-native-summary-kernel.md) 和 [基准记录](docs/benchmarks/summary-kernel.md)。基准数字来自单台 Windows x86-64 机器，不构成跨平台性能承诺。
 
 ## 架构与路线图
 

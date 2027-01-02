@@ -9,9 +9,9 @@
 [![GitHub Actions](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zedeo7/S2R-plus/actions/workflows/ci.yml)
 [![Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-S2R+ is an independent Stata source compatibility runtime. It parses local `.do` files, expands macros one statement at a time, and runs supported commands in R. The current prototype reads local `.dta` data, creates and replaces variables, computes summaries, fits ordinary least squares models, and generates predictions. The runtime runs without a Stata installation.
+S2R+ is an independent Stata source compatibility runtime. It parses local `.do` files, expands macros one statement at a time, and runs supported commands in R. The current prototype reads local `.dta` data, creates and replaces variables, shapes data with `count`, `sort`, `keep`, and `drop`, computes summaries, fits ordinary least squares models, and generates predictions. The runtime runs without a Stata installation.
 
-The long-term goal is to replace complete Stata analysis workflows with R. The first bilingual, no-code workbench covers import, cleaning, analysis, visualization, and reports. Later phases add project replay and script migration. The workbench and compatibility runtime share the R computation engine. Source compatibility, workflow replacement, and completion of beginner tasks each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
+The long-term goal is to replace complete Stata analysis workflows with R. The first bilingual, no-code workbench covers import, cleaning, analysis (including two-group mean comparison), visualization, and reports. Later phases add project replay and script migration. The workbench and compatibility runtime share the R computation engine. Source compatibility, workflow replacement, and completion of beginner tasks each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
 
 Phases 21–28 plan SPSS and SAS data import, `.sps`/`.sas` source preflight, and verified command subsets in the same workbench. [Multi-source roadmap (Chinese)](docs/multi-source-roadmap.md)
 
@@ -85,6 +85,37 @@ For your own script, call `s2r::s2r_do("analysis.do")`. The input must be a loca
 
 If a script fails, inspect `result$diagnostics` first. `s2r_do()` stops at the first uncaptured command error by default. Set `stop_on_error = FALSE` to continue running later commands and collect diagnostics. Script-level frontend errors stop execution before any command runs. [`s2r_execute()` reference](packages/s2rruntime/man/s2r_execute.Rd)
 
+## Data shaping, two-group comparison, and summary kernel
+
+### Data shaping commands
+
+`count`, `sort`, `keep`, and `drop` can be used directly in a `.do` script. The example below continues from the synthetic data above:
+
+```r
+shaping_script <- file.path(demo_dir, "shaping.do")
+writeLines(c(
+  sprintf('use "%s", clear', normalizePath(dta, winslash = "/")),
+  "sort y x",
+  "keep if x >= 2",
+  "count if y >= 12",
+  "quietly summarize y"
+), shaping_script)
+
+shaped <- s2r::s2r_do(shaping_script)
+as.data.frame(shaped$data)   # x = 2..6, y = 6, 12, 14, 17, 20
+shaped$r$mean                # 13.8; summarize has replaced the earlier count r(N)
+```
+
+`sort` performs a stable multi-key sort; numeric missing values follow `.`, `.a` … `.z`, and strings sort by UTF-8 code units. `keep` and `drop` select rows with `if/in` or columns with a variable list; row selection keeps `e(sample)` aligned and metadata stays with the dataset and retained columns. See the [data shaping specification (Chinese)](docs/specs/data-shaping.md) for syntax, ordering, zero-row results, and diagnostic codes.
+
+### Two-group mean comparison in the workbench
+
+On the Analyze page, tick **Compare two group means (Welch t test)**, choose a numeric outcome and a grouping variable with exactly two groups, and inspect group statistics, the mean difference with a 95% confidence interval, a boxplot, and a bilingual HTML report. The workbench calls R `stats::t.test(var.equal = FALSE)`; the practice dataset's `group` column has three groups, so load a two-group dataset to compare. See the [workbench specification (Chinese)](docs/specs/beginner-workbench.md).
+
+### Optional native summary kernel
+
+On x86-64 with GNU/Clang, `summarize` uses a C + SSE2 assembly kernel; other platforms use a C loop, and the runtime falls back to pure R when the native routine is unavailable. You can also force pure R with `options(s2r.summary.engine = "r")`. On the recorded Windows x86-64 benchmark, the kernel is about 2.2–2.4× faster than pure R from 10,000 rows up; end-to-end `summarize` is about 1.4–1.8× faster from 100,000 to 5,000,000 rows, while small data is dominated by parsing and dispatch. Those numbers come from one machine and are not a cross-platform performance promise. See [ADR-0006](docs/decisions/0006-native-summary-kernel.md) and the [benchmark record](docs/benchmarks/summary-kernel.md).
+
 ## Current scope
 
 | Capability | Implemented prototype subset |
@@ -96,8 +127,6 @@ If a script fails, inspect `result$diagnostics` first. `s2r_do()` stops at the f
 | R export | `s2r_write_dta()` writes DTA 14 by default. Round-trip tests cover labels, display formats, extended missing values, and timestamps. Writing notes requires `haven >= 2.6.0` |
 
 The version setting records the script context. Differences between Stata versions still need verification. General `.ado` execution, SSC installation, a Mata subset, graphics, and compatibility reporting are planned. Binary `.plugin` files, full Mata, and redistribution of proprietary Stata material are outside the project scope. The prototype is intended for trusted local inputs while isolation is being designed. [Prototype specification](docs/specs/m1-runtime.md) · [DTA writer reference](packages/s2rdta/man/s2r_write_dta.Rd) · [Security policy](SECURITY.md)
-
-The summary kernel decision, fallback contract, and measurements on one machine are recorded in [ADR-0006](docs/decisions/0006-native-summary-kernel.md) and the [benchmark record](docs/benchmarks/summary-kernel.md). Those numbers are not a cross-platform performance promise.
 
 ## Architecture and roadmap
 
