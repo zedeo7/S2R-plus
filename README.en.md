@@ -79,6 +79,7 @@ If a script fails, inspect `result$diagnostics` first. `s2r_do()` stops at the f
 | --- | --- |
 | Scripts | Comments, continuations, basic local and global macros, `if/in`, `by/bysort` on selected commands, `quietly`, and `capture`. `version` and `set version` update the version context |
 | Data | `use` reads local `.dta` files. `generate` and `replace` support a subset of expressions and row qualifiers |
+| Data management | Subsets of local-file [`append`](docs/specs/append.md), keyed [`merge`](docs/specs/merge.md), and numeric-period [`reshape`](docs/specs/reshape.md) |
 | Statistics | Unweighted `summarize`, full-rank unweighted OLS with `regress`, and `predict, xb` or `predict, residuals` |
 | R export | `s2r_write_dta()` writes DTA 14 by default. Round-trip tests cover labels, display formats, extended missing values, and timestamps. Writing notes requires `haven >= 2.6.0` |
 

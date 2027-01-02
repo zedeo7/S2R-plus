@@ -79,6 +79,7 @@ as.double(as.data.frame(result$data)$fitted)  # 5 8 11 14 17 20
 | --- | --- |
 | 脚本 | 注释、续行、基本局部和全局宏、`if/in`、部分命令的 `by/bysort`、`quietly` 和 `capture`。`version` 与 `set version` 更新版本上下文 |
 | 数据 | `use` 读取本地 `.dta`。`generate` 和 `replace` 支持部分表达式及选行条件 |
+| 数据管理 | 本地文件 [`append`](docs/specs/append.md)、按键 [`merge`](docs/specs/merge.md) 和数值期次的 [`reshape`](docs/specs/reshape.md) 子集 |
 | 统计 | 无权重 `summarize`、满秩无权重 OLS `regress`、`predict, xb` 和 `predict, residuals` |
 | R 侧导出 | `s2r_write_dta()` 默认写 DTA 14。标签、显示格式、扩展缺失和时间戳的往返有测试。写入 notes 需要 `haven >= 2.6.0` |
 

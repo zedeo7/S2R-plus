@@ -1,5 +1,11 @@
 s2r_register_commands <- function(session) {
   s2r_register(session, "use", command_use, options = "clear", select_rows = FALSE)
+  s2r_register(session, "append", command_append, options = "generate",
+               select_rows = FALSE, option_arguments = "generate")
+  s2r_register(session, "merge", command_merge, options = c("generate", "keep", "nogenerate"),
+               select_rows = FALSE, option_arguments = c("generate", "keep"))
+  s2r_register(session, "reshape", command_reshape, options = c("i", "j"),
+               select_rows = FALSE, option_arguments = c("i", "j"))
   s2r_register(session, "generate", command_generate, allow_by = TRUE)
   s2r_register(session, "replace", command_replace, allow_by = TRUE)
   s2r_register(session, "summarize", command_summarize, allow_by = TRUE)

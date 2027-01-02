@@ -6,26 +6,12 @@ command_use <- function(session, call) {
     s2r_abort("invalid_use_path", "Expected one local DTA filename.",
               suggestion = "Quote the filename if it contains spaces.")
   }
-  if (grepl("^[A-Za-z][A-Za-z0-9+.-]*://", path) ||
-      startsWith(path, "//") || startsWith(path, "\\\\")) {
-    s2r_abort("remote_data_unsupported", "use accepts local DTA filenames.",
-              dependency = "file", suggestion = "Use a local copy of the dataset.")
-  }
+  check_local_dta_path(path)
   if (isTRUE(session$data_changed) && !"clear" %in% call$options) {
     s2r_abort("unsaved_data", "The current dataset has unsaved changes.", rc = 4L,
               suggestion = "Add the clear option if the changes can be discarded.")
   }
-  if (!nzchar(tools::file_ext(path))) {
-    path <- paste0(path, ".dta")
-  }
-  if (!file.exists(path) || dir.exists(path)) {
-    s2r_abort("file_not_found", paste("DTA file not found:", path), rc = 601L,
-              dependency = "file", suggestion = "Check the filename and working directory.")
-  }
-  data <- tryCatch(s2r_read_dta(path), error = function(error) {
-    s2r_abort("invalid_dta", conditionMessage(error), rc = 610L, dependency = "file",
-              suggestion = "Check that the file is a DTA version supported by haven.")
-  })
+  data <- read_using_dta(path)
   session$data <- data
   session$data_changed <- FALSE
   if (!is.null(session$e$sample)) {

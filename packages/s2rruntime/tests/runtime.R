@@ -88,3 +88,23 @@ stopifnot(
   continued$diagnostics[[1L]]$span$line == 2L,
   continued$diagnostics[[1L]]$span$column == 7L
 )
+
+s2r_register(session, "readoptions", function(session, call) {
+  list(options = call$options, values = call$option_values)
+}, options = c("flag", "keys"), select_rows = FALSE, option_arguments = "keys")
+
+parsed_options <- s2r_execute(session, c(
+  "readoptions, FLAG keys(KeyOne KeyTwo)",
+  "capture readoptions, keys",
+  "capture readoptions, flag(on)",
+  "capture readoptions, keys(A) keys(B)",
+  "capture readoptions, unknown(A)"
+))
+stopifnot(
+  parsed_options$ok,
+  identical(parsed_options$log[[1L]]$output,
+            list(options = c("flag", "keys"), values = list(keys = "KeyOne KeyTwo"))),
+  identical(vapply(parsed_options$diagnostics, `[[`, character(1), "reason"),
+            c("invalid_option_argument", "invalid_option_argument",
+              "duplicate_option", "unsupported_option"))
+)

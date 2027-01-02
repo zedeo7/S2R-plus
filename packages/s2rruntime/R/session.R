@@ -29,11 +29,14 @@ validate_version <- function(version) {
 }
 
 s2r_register <- function(session, name, handler, options = character(),
-                         allow_by = FALSE, select_rows = TRUE, version = c(1, 20)) {
+                         allow_by = FALSE, select_rows = TRUE, version = c(1, 20),
+                         option_arguments = character()) {
   stopifnot(is.environment(session), is.character(name), length(name) == 1L,
             grepl("^[a-z][a-z0-9_]*$", name), is.function(handler),
             is.character(options), !anyNA(options), !anyDuplicated(options),
             all(grepl("^[a-z][a-z0-9_]*$", options)),
+            is.character(option_arguments), !anyDuplicated(option_arguments),
+            all(option_arguments %in% options),
             is.logical(allow_by), length(allow_by) == 1L, !is.na(allow_by),
             is.logical(select_rows), length(select_rows) == 1L, !is.na(select_rows),
             !allow_by || select_rows, is.numeric(version), length(version) == 2L,
@@ -42,6 +45,7 @@ s2r_register <- function(session, name, handler, options = character(),
     stop(sprintf("Command '%s' is already registered.", name), call. = FALSE)
   }
   assign(name, list(handler = handler, options = options, allow_by = allow_by,
+                    option_arguments = option_arguments,
                     select_rows = select_rows, version = version), envir = session$registry)
   invisible(session)
 }

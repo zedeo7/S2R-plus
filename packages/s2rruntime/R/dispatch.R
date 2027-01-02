@@ -48,25 +48,50 @@ unsupported_command <- function(name) {
 
 parse_options <- function(raw, spec, name) {
   options <- character()
-  if (nzchar(raw)) {
-    options <- strsplit(tolower(raw), "[[:space:]]+")[[1L]]
+  values <- list()
+  while (nzchar(raw)) {
+    match <- regmatches(raw, regexec(
+      "^([A-Za-z][A-Za-z0-9_]*)(\\(([^()]+)\\))?(?:[[:space:]]+|$)", raw, perl = TRUE
+    ))[[1L]]
+    if (!length(match)) {
+      s2r_abort("invalid_option_syntax", "Expected an option name or name(argument).",
+                stage = "dispatch", suggestion = "Separate options with spaces.")
+    }
+    option <- tolower(match[[2L]])
+    if (!option %in% spec$options) {
+      s2r_abort("unsupported_option", sprintf("Option '%s' is unsupported for '%s'.", option, name),
+                stage = "dispatch", suggestion = "Check the implemented options for this command.")
+    }
+    if (option %in% options) {
+      s2r_abort("duplicate_option", "A command option was repeated.", stage = "dispatch",
+                suggestion = "Specify each option once.")
+    }
+    expects_argument <- option %in% spec$option_arguments
+    has_argument <- nzchar(match[[3L]])
+    argument <- trimws(match[[4L]])
+    if (expects_argument != has_argument || (expects_argument && !nzchar(argument))) {
+      s2r_abort(
+        "invalid_option_argument",
+        sprintf("Option '%s' %s.", option,
+                if (expects_argument) "requires a nonempty argument" else "takes no argument"),
+        stage = "dispatch", suggestion = "Check the option syntax for this command."
+      )
+    }
+    if (has_argument) {
+      values[[option]] <- argument
+    }
+    options <- c(options, option)
+    raw <- substring(raw, nchar(match[[1L]]) + 1L)
   }
-  unknown <- setdiff(options, spec$options)
-  if (length(unknown)) {
-    s2r_abort("unsupported_option", sprintf("Option '%s' is unsupported for '%s'.", unknown[[1L]], name),
-              stage = "dispatch", suggestion = "Check the implemented options for this command.")
-  }
-  if (anyDuplicated(options)) {
-    s2r_abort("duplicate_option", "A command option was repeated.", stage = "dispatch",
-              suggestion = "Specify each option once.")
-  }
-  options
+  list(names = options, values = values)
 }
 
 dispatch_command <- function(session, call) {
   spec <- command_spec(session, call)
   call$arguments <- call$args
-  call$options <- parse_options(call$options, spec, call$name)
+  options <- parse_options(call$options, spec, call$name)
+  call$options <- options$names
+  call$option_values <- options$values
   session$active_version <- call$version
   on.exit({
     session$active_version <- session$version
