@@ -13,6 +13,8 @@ S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文�
 
 项目的长期目标是用 R 完整承接 Stata 分析工作流。双语零代码工作台初版覆盖导入、清洗、分析、绘图与报告。项目回放和现有脚本迁移入口在后续阶段扩展。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
 
+阶段 21–28 规划了 SPSS 与 SAS 数据导入、`.sps`/`.sas` 源码预检和受验证的命令子集，最终接入同一工作台。[多来源开发步骤](docs/multi-source-roadmap.md)
+
 > [!IMPORTANT]
 > **Pre-alpha · M1 原型。** 兼容范围以项目测试为准。适合用合成数据和可信脚本评估迁移可行性。涉及研究或生产结果时，请对照原流程验证数值和语义。[M1 原型规格](docs/specs/m1-runtime.md)
 

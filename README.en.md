@@ -13,6 +13,8 @@ S2R+ is an independent Stata source compatibility runtime. It parses local `.do`
 
 The long-term goal is to replace complete Stata analysis workflows with R. The first bilingual, no-code workbench covers import, cleaning, analysis, visualization, and reports. Later phases add project replay and script migration. The workbench and compatibility runtime share the R computation engine. Source compatibility, workflow replacement, and completion of beginner tasks each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
 
+Phases 21–28 plan SPSS and SAS data import, `.sps`/`.sas` source preflight, and verified command subsets in the same workbench. [Multi-source roadmap (Chinese)](docs/multi-source-roadmap.md)
+
 > [!IMPORTANT]
 > **Pre-alpha · M1 prototype.** Test coverage defines the current compatibility scope. Use synthetic data and trusted scripts to evaluate migration. For research or production results, verify numerical output and behavior against the original workflow. [M1 prototype specification](docs/specs/m1-runtime.md)
 
