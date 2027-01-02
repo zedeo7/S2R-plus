@@ -84,8 +84,8 @@ wb_pages <- function() {
       )
     ),
     shiny::tabPanel(NULL, value = "analyze",
-      wb_header("统计分析", "Analyze", "选择一个数值变量查看分布，也可添加解释变量拟合线性回归。",
-                "Choose a numeric variable for a summary. Add a predictor to fit a linear regression.",
+      wb_header("统计分析", "Analyze", "查看单个数值变量的分布，拟合线性回归，或比较两组均值。",
+                "Summarize one numeric variable, fit a linear regression, or compare two group means.",
                 shiny::actionButton("next_report", wb_text("查看报告", "View report"), class = "wb-secondary")),
       shiny::uiOutput("analysis_notice"),
       tags$div(class = "workspace-grid",
@@ -93,14 +93,16 @@ wb_pages <- function() {
           tags$h2(wb_text("变量设置", "Variables")),
           shiny::selectInput("outcome", wb_text("要分析的变量", "Outcome"), choices = NULL,
                              selectize = FALSE, width = "100%"),
-          shiny::selectInput("predictor", wb_text("解释变量（可选）", "Predictor (optional)"),
+          shiny::selectInput("predictor", wb_text("解释变量或分组变量（可选）", "Predictor or grouping variable (optional)"),
                              choices = c("—" = ""), selectize = FALSE, width = "100%"),
-          tags$p(class = "field-note", wb_text("解释变量留空时生成摘要和直方图。",
-                                              "Leave predictor blank for a summary and histogram.")),
+          shiny::checkboxInput("compare_groups",
+            wb_text("比较两组均值（Welch t 检验）", "Compare two group means (Welch t test)")),
+          tags$p(class = "field-note", wb_text("留空解释变量生成摘要和直方图；选择数值解释变量拟合线性回归；勾选比较后选择恰有两组的分组变量。",
+                                              "Leave the predictor blank for a summary and histogram; choose a numeric predictor for regression; tick comparison and choose a grouping variable with exactly two groups.")),
           shiny::actionButton("run_analysis", wb_text("运行分析", "Run analysis"), class = "wb-primary")
         ),
         tags$div(class = "result-stack",
-          wb_card(tags$h2(wb_text("分布与拟合", "Distribution and fit")), shiny::uiOutput("plot_panel")),
+          wb_card(tags$h2(wb_text("分布、拟合与比较", "Distribution, fit, and comparison")), shiny::uiOutput("plot_panel")),
           wb_card(tags$h2(wb_text("统计结果", "Statistics")), shiny::uiOutput("analysis_tables"))
         )
       )

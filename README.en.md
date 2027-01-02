@@ -44,7 +44,7 @@ for (package in packages) {
 
 After installing the R packages above, run `install.packages(c("shiny", "readr"), repos = "https://cloud.r-project.org")` in R. Run `Rscript tools/run_workbench.R` from the repository root to open the local workbench in your browser. In RStudio, you can also open `apps/workbench/app.R` and click **Run App**.
 
-Choose **Import, Clean, Analyze, and Report** in the app. Load the practice data or a local CSV or DTA file, preview and apply cleaning, then run a summary or linear regression. Download a standalone HTML report and the cleaned CSV. [Prototype scope and test data (Chinese)](docs/specs/beginner-workbench.md)
+Choose **Import, Clean, Analyze, and Report** in the app. Load the practice data or a local CSV or DTA file, preview and apply cleaning, then run a summary, a linear regression, or a two-group mean comparison (Welch t test). Download a standalone HTML report and the cleaned CSV. [Prototype scope and test data (Chinese)](docs/specs/beginner-workbench.md)
 
 ### Run a script in R
 
@@ -91,11 +91,13 @@ If a script fails, inspect `result$diagnostics` first. `s2r_do()` stops at the f
 | --- | --- |
 | Scripts | Comments, continuations, basic local and global macros, `if/in`, `by/bysort` on selected commands, `quietly`, and `capture`. `version` and `set version` update the version context |
 | Data | `use` reads local `.dta` files. `generate` and `replace` support a subset of expressions and row qualifiers |
-| Data management | Subsets of local-file [`append`](docs/specs/append.md), keyed [`merge`](docs/specs/merge.md), and numeric-period [`reshape`](docs/specs/reshape.md) |
-| Statistics | Unweighted `summarize`, full-rank unweighted OLS with `regress`, and `predict, xb` or `predict, residuals` |
+| Data management | Subsets of local-file [`append`](docs/specs/append.md), keyed [`merge`](docs/specs/merge.md), numeric-period [`reshape`](docs/specs/reshape.md), and [`count`, `sort`, `keep`, `drop`](docs/specs/data-shaping.md) |
+| Statistics | Unweighted `summarize`, full-rank unweighted OLS with `regress`, and `predict, xb` or `predict, residuals`. On x86-64 with GNU/Clang, `summarize` uses an optional C + SSE2 assembly kernel; other platforms use a C loop, and the runtime can fall back to pure R |
 | R export | `s2r_write_dta()` writes DTA 14 by default. Round-trip tests cover labels, display formats, extended missing values, and timestamps. Writing notes requires `haven >= 2.6.0` |
 
 The version setting records the script context. Differences between Stata versions still need verification. General `.ado` execution, SSC installation, a Mata subset, graphics, and compatibility reporting are planned. Binary `.plugin` files, full Mata, and redistribution of proprietary Stata material are outside the project scope. The prototype is intended for trusted local inputs while isolation is being designed. [Prototype specification](docs/specs/m1-runtime.md) · [DTA writer reference](packages/s2rdta/man/s2r_write_dta.Rd) · [Security policy](SECURITY.md)
+
+The summary kernel decision, fallback contract, and measurements on one machine are recorded in [ADR-0006](docs/decisions/0006-native-summary-kernel.md) and the [benchmark record](docs/benchmarks/summary-kernel.md). Those numbers are not a cross-platform performance promise.
 
 ## Architecture and roadmap
 

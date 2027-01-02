@@ -6,6 +6,10 @@ s2r_register_commands <- function(session) {
                select_rows = FALSE, option_arguments = c("generate", "keep"))
   s2r_register(session, "reshape", command_reshape, options = c("i", "j"),
                select_rows = FALSE, option_arguments = c("i", "j"))
+  s2r_register(session, "sort", command_sort, select_rows = FALSE)
+  s2r_register(session, "keep", command_keep, select_rows = TRUE)
+  s2r_register(session, "drop", command_drop, select_rows = TRUE)
+  s2r_register(session, "count", command_count, select_rows = TRUE)
   s2r_register(session, "generate", command_generate, allow_by = TRUE)
   s2r_register(session, "replace", command_replace, allow_by = TRUE)
   s2r_register(session, "summarize", command_summarize, allow_by = TRUE)

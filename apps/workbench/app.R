@@ -31,9 +31,16 @@ workbench_server <- function(input, output, session) {
                         "Cleaning applied. Run the statistics again on the Analyze page."),
       undone = wb_text("已恢复清洗前的数据。", "The data before the last cleaning step was restored."),
       no_undo = wb_text("没有可以撤销的清洗操作。", "There is no cleaning change to undo."),
-      invalid_variables = wb_text("请选择数值变量，两个变量须不同。",
-                                  "Choose numeric variables. Outcome and predictor must differ."),
+      invalid_variables = wb_text("请选择数值结果变量，并选择与结果变量不同的有效解释或分组变量。",
+                                  "Choose a numeric outcome and a distinct valid predictor or grouping variable."),
       no_numeric_values = wb_text("所选变量没有可分析的数值。", "The selected variable has no values to analyze."),
+      two_groups = wb_text("两组比较需要分组变量恰好包含两组非空数据。",
+                           "The comparison needs exactly two non-empty groups."),
+      insufficient_groups = wb_text("每组至少需要两条有效结果记录。",
+                                    "Each group needs at least two valid outcome values."),
+      constant_groups = wb_text("两组内部都没有变异，无法计算 t 检验。",
+                                "Both groups have no variation, so the t test is undefined."),
+      test_failed = wb_text("无法完成两组比较，请检查数据。", "The comparison could not be completed. Check the data."),
       no_observations = wb_text("两变量没有共同有效的记录。", "No rows have valid values for both variables."),
       insufficient_observations = wb_text("线性回归至少需要三条两变量均有效的记录。",
                                           "Regression needs at least three rows with both values present."),
@@ -77,10 +84,12 @@ workbench_server <- function(input, output, session) {
     columns <- workbench_columns(data)
     options <- c("—" = "", stats::setNames(columns, columns))
     outcome <- if ("score" %in% columns) "score" else head(columns, 1L)
-    predictor <- if ("hours" %in% columns && !identical(outcome, "hours")) "hours" else ""
+    predictor <- workbench_default_predictor(data, outcome, compare = FALSE)
     updateSelectInput(session, "filter_column", choices = options, selected = "")
     updateSelectInput(session, "outcome", choices = columns, selected = outcome)
-    updateSelectInput(session, "predictor", choices = options, selected = predictor)
+    updateSelectInput(session, "predictor", choices = workbench_predictor_choices(data, FALSE),
+                      selected = predictor)
+    updateCheckboxInput(session, "compare_groups", value = FALSE)
     updateCheckboxInput(session, "deduplicate", value = FALSE)
     updateCheckboxInput(session, "complete", value = FALSE)
     updateTextInput(session, "lower", value = "")
@@ -88,6 +97,14 @@ workbench_server <- function(input, output, session) {
   }
 
   observeEvent(input$load_demo, set_data(workbench_demo(), "study-demo.csv"))
+  observeEvent(input$compare_groups, {
+    compare <- isTRUE(input$compare_groups)
+    data <- state$data
+    choices <- if (is.null(data)) c("—" = "") else workbench_predictor_choices(data, compare)
+    outcome <- if (is.null(input$outcome)) "" else input$outcome
+    predictor <- if (is.null(data)) "" else workbench_default_predictor(data, outcome, compare)
+    updateSelectInput(session, "predictor", choices = choices, selected = predictor)
+  }, ignoreInit = TRUE)
   observeEvent(input$upload, {
     upload <- input$upload
     filename <- basename(gsub("\\", "/", upload$name[[1L]], fixed = TRUE))
@@ -199,13 +216,15 @@ workbench_server <- function(input, output, session) {
 
   selection <- reactive(list(
     outcome = if (is.null(input$outcome)) "" else input$outcome,
-    predictor = if (is.null(input$predictor)) "" else input$predictor
+    predictor = if (is.null(input$predictor)) "" else input$predictor,
+    compare = isTRUE(input$compare_groups)
   ))
   current_analysis <- reactive({
     result <- state$analysis
     selected <- selection()
     if (is.null(result) || !identical(result$outcome, selected$outcome) ||
-        !identical(result$predictor, selected$predictor)) return(NULL)
+        !identical(result$predictor, selected$predictor) ||
+        !identical(result$compare, selected$compare)) return(NULL)
     result
   })
   observeEvent(input$run_analysis, {
@@ -215,14 +234,19 @@ workbench_server <- function(input, output, session) {
     } else {
       selected <- selection()
       tryCatch({
-        state$analysis <- workbench_analyze(state$data, selected$outcome, selected$predictor)
+        state$analysis <- workbench_analyze(state$data, selected$outcome, selected$predictor,
+                                            compare = selected$compare)
         state$analysis_notice <- note("analyzed")
       }, error = function(error) state$analysis_notice <- note(conditionMessage(error), TRUE))
     }
   })
 
   output$chart <- renderPlot(workbench_draw(req(current_analysis()), language()), res = 100,
-                             alt = function() localize("分布或回归拟合图形", "Distribution or regression fit"))
+                             alt = function() {
+                               result <- current_analysis()
+                               if (!is.null(result$test)) localize("比较两组的箱线图", "Boxplot comparing the two groups")
+                               else localize("分布或回归拟合图形", "Distribution or regression fit")
+                             })
   output$plot_panel <- renderUI({
     if (is.null(current_analysis())) return(wb_empty("运行分析后显示图形", "Run analysis to see the chart"))
     plotOutput("chart", height = "300px")
@@ -233,6 +257,11 @@ workbench_server <- function(input, output, session) {
     tagList(
       tags$h3(localize("描述统计", "Descriptive statistics"), " · ", result$outcome),
       wb_table(wb_summary_table(result, language()), localize("描述统计", "Descriptive statistics")),
+      if (!is.null(result$test)) tagList(
+        tags$h3(wb_text("两组比较", "Two-group comparison"), " · ", result$outcome, " × ", result$predictor),
+        wb_table(wb_group_table(result, language()), localize("分组统计", "Group statistics")),
+        wb_table(wb_test_table(result, language()), localize("Welch t 检验", "Welch t test"))
+      ),
       if (!is.null(result$estimate)) tagList(
         tags$h3(wb_text("线性回归", "Linear regression")),
         metrics(list(result$estimate$N, wb_number(result$estimate$r2)),

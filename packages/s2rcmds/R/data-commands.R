@@ -173,19 +173,19 @@ command_summarize <- function(session, call) {
       next
     }
     values <- as.double(values[call$rows])
-    values <- values[is.finite(values)]
-    count <- length(values)
+    stats <- s2r_summary_stats(values)
+    count <- as.integer(stats$N)
     summary$N[[i]] <- count
     summary$sum_w[[i]] <- count
-    summary$sum[[i]] <- sum(values)
+    summary$sum[[i]] <- stats$sum
     if (count > 0L) {
-      summary$mean[[i]] <- mean(values)
-      summary$min[[i]] <- min(values)
-      summary$max[[i]] <- max(values)
+      summary$mean[[i]] <- stats$mean
+      summary$min[[i]] <- stats$min
+      summary$max[[i]] <- stats$max
     }
     if (count > 1L) {
-      summary$Var[[i]] <- stats::var(values)
-      summary$sd[[i]] <- sqrt(summary$Var[[i]])
+      summary$Var[[i]] <- stats$var
+      summary$sd[[i]] <- stats$sd
     }
   }
   scalars <- if (length(variables)) as.list(summary[length(variables), -1L]) else list()

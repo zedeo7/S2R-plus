@@ -6,6 +6,12 @@ wb_number <- function(value) {
   }, character(1), USE.NAMES = FALSE)
 }
 
+wb_p_value <- function(value) {
+  if (!is.finite(value)) return("—")
+  if (value < 0.001) return("< 0.001")
+  format(signif(value, 3L), trim = TRUE)
+}
+
 wb_table <- function(data, label) {
   tags <- htmltools::tags
   tags$div(class = "table-frame",
@@ -45,7 +51,53 @@ wb_coefficients <- function(analysis, language) {
   data
 }
 
+wb_group_table <- function(analysis, language) {
+  loc <- function(zh, en) wb_copy(language, zh, en)
+  groups <- analysis$groups
+  data <- data.frame(
+    group = groups$label,
+    n = as.integer(groups$N),
+    mean = wb_number(groups$mean),
+    sd = wb_number(groups$sd),
+    stringsAsFactors = FALSE
+  )
+  names(data) <- c(loc("组别", "Group"), loc("有效值", "Valid values"),
+                   loc("均值", "Mean"), loc("标准差", "Std. deviation"))
+  data
+}
+
+wb_test_table <- function(analysis, language) {
+  loc <- function(zh, en) wb_copy(language, zh, en)
+  test <- analysis$test
+  data <- data.frame(
+    metric = c(
+      paste0(loc("均值差", "Mean difference"), " (", test$group1, " − ", test$group2, ")"),
+      loc("95% 置信区间", "95% confidence interval"), "t",
+      loc("自由度", "Degrees of freedom"), loc("p 值", "p value")
+    ),
+    value = c(
+      wb_number(test$diff),
+      paste0("[", wb_number(test$conf_low), ", ", wb_number(test$conf_high), "]"),
+      wb_number(test$statistic), wb_number(test$df), wb_p_value(test$p_value)
+    ),
+    stringsAsFactors = FALSE
+  )
+  names(data) <- c(loc("指标", "Statistic"), loc("结果", "Value"))
+  data
+}
+
 wb_method_note <- function(analysis, language) {
+  if (!is.null(analysis$test)) {
+    test <- analysis$test
+    return(wb_copy(language,
+      sprintf(paste("Welch 两组 t 检验比较 %s 与 %s 的均值差（%s − %s），采用双侧检验和 95%% 置信区间。",
+                    "使用 %s/%s 条结果有效且组别有值的记录，每组至少两条。该检验不要求两组方差相等，但两组应相互独立。"),
+              test$group1, test$group2, test$group1, test$group2, test$n_used, analysis$total),
+      sprintf(paste("A Welch two-sample t test compares the mean of %s minus %s using a two-sided test and a 95%% confidence interval.",
+                    "It uses %s of %s rows with a valid outcome and group label; each group needs at least two rows.",
+                    "The test does not assume equal variances, but groups should be independent."),
+              test$group1, test$group2, test$n_used, analysis$total)))
+  }
   if (is.null(analysis$estimate)) {
     return(wb_copy(language, "摘要仅使用所选变量中的有限数值。",
                    "The summary uses finite values in the selected variable."))
@@ -116,7 +168,15 @@ wb_save_report <- function(file, source, data, analysis, history, language = "zh
         tags$h2(loc("描述统计", "Descriptive statistics"), " · ", analysis$outcome),
         wb_table(wb_summary_table(analysis, language), loc("摘要", "Summary")),
         tags$img(src = base64enc::dataURI(file = chart, mime = "image/png"),
-                 alt = loc("所选数据的统计图", "Chart of the selected data"))
+                 alt = if (!is.null(analysis$test)) loc("比较两组的箱线图", "Boxplot comparing the two groups")
+                       else loc("所选数据的统计图", "Chart of the selected data"))
+      ),
+      if (!is.null(analysis$test)) tags$section(
+        tags$h2(loc("两组比较", "Two-group comparison"), " · ", analysis$outcome, " × ", analysis$predictor),
+        tags$h3(loc("分组统计", "Group statistics")),
+        wb_table(wb_group_table(analysis, language), loc("分组统计", "Group statistics")),
+        tags$h3(loc("Welch t 检验", "Welch t test")),
+        wb_table(wb_test_table(analysis, language), loc("Welch t 检验", "Welch t test"))
       ),
       if (!is.null(analysis$estimate)) tags$section(
         tags$h2(loc("线性回归", "Linear regression")),

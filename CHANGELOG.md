@@ -6,6 +6,9 @@
 
 ### Added
 
+- 数据整理命令 `count`、`sort`、`keep` 和 `drop` 的首批子集，包含 `if/in` 选行、稳定排序、列选择、元数据与估计样本对齐，以及明确的原因码。[规格](docs/specs/data-shaping.md)
+- 工作台两组均值比较：双侧 Welch t 检验、分组统计、箱线图、均值差与 95% 置信区间，以及双语 HTML 报告；工作台直接调用 R `stats::t.test()`，不改变运行时 `ttest` 命令范围。[工作台规格](docs/specs/beginner-workbench.md)
+- `summarize` 的可选原生数值摘要内核：x86-64 下的 C + SSE2 汇编平方偏差循环、其他平台的 C 循环和纯 R 回退，并提供可复现基准。[ADR-0006](docs/decisions/0006-native-summary-kernel.md) · [基准结果](docs/benchmarks/summary-kernel.md)
 - 本地双语入门工作台，提供 CSV/DTA 导入、清洗预览与撤销、描述统计和 OLS，以及 HTML 报告与清洗数据下载。[工作台规格](docs/specs/beginner-workbench.md)
 - 零基础数据分析系统的产品路线图与 ADR-0003，定义 R 计算内核、双语零代码工作台、完整工作流替代和产品验收门槛。[产品路线图](docs/product-roadmap.md)
 - 阶段 3 数据管理子集，包含本地 DTA 的 `append`、按键 `merge` 和长宽格式 `reshape`。[规格和测试范围](docs/roadmap.md#阶段-3数据模型与-io)
@@ -17,6 +20,7 @@
 
 ### Changed
 
+- 无权重 `summarize` 改用共享的数值摘要入口；在可用平台上使用原生内核，结果与纯 R 参考实现按数值容差核对。
 - 开发校验依赖 PyYAML 从 6.0.2 升级到 6.0.5（[PR #1](https://github.com/zedeo7/S2R-plus/pull/1)），纳入上游合并键回归修复与 base60 整数解析限制。
 
 ### Planned

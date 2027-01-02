@@ -44,7 +44,7 @@ for (package in packages) {
 
 安装上述 R 包后，在 R 中运行 `install.packages(c("shiny", "readr"), repos = "https://cloud.r-project.org")`。从仓库根目录运行 `Rscript tools/run_workbench.R`，浏览器会打开本地工作台。使用 RStudio 时，也可打开 `apps/workbench/app.R` 并点击 **Run App**。
 
-在页面上依次选择 **导入、清洗、分析、报告**。可用内置练习数据，也可导入本地 CSV 或 DTA，预览并应用清洗，再运行摘要或线性回归。报告可导出为离线 HTML，清洗后数据可下载为 CSV。[初版范围和验收数据](docs/specs/beginner-workbench.md)
+在页面上依次选择 **导入、清洗、分析、报告**。可用内置练习数据，也可导入本地 CSV 或 DTA，预览并应用清洗，再运行摘要、线性回归或两组均值比较（Welch t 检验）。报告可导出为离线 HTML，清洗后数据可下载为 CSV。[初版范围和验收数据](docs/specs/beginner-workbench.md)
 
 ### 在 R 中运行脚本
 
@@ -91,11 +91,13 @@ as.double(as.data.frame(result$data)$fitted)  # 5 8 11 14 17 20
 | --- | --- |
 | 脚本 | 注释、续行、基本局部和全局宏、`if/in`、部分命令的 `by/bysort`、`quietly` 和 `capture`。`version` 与 `set version` 更新版本上下文 |
 | 数据 | `use` 读取本地 `.dta`。`generate` 和 `replace` 支持部分表达式及选行条件 |
-| 数据管理 | 本地文件 [`append`](docs/specs/append.md)、按键 [`merge`](docs/specs/merge.md) 和数值期次的 [`reshape`](docs/specs/reshape.md) 子集 |
-| 统计 | 无权重 `summarize`、满秩无权重 OLS `regress`、`predict, xb` 和 `predict, residuals` |
+| 数据管理 | 本地文件 [`append`](docs/specs/append.md)、按键 [`merge`](docs/specs/merge.md)、数值期次的 [`reshape`](docs/specs/reshape.md)，以及 [`count`、`sort`、`keep`、`drop`](docs/specs/data-shaping.md) 子集 |
+| 统计 | 无权重 `summarize`、满秩无权重 OLS `regress`、`predict, xb` 和 `predict, residuals`。`summarize` 在 x86-64 GNU/Clang 下使用可选 C + SSE2 汇编内核，其他平台使用 C 循环，并可在运行时回退纯 R |
 | R 侧导出 | `s2r_write_dta()` 默认写 DTA 14。标签、显示格式、扩展缺失和时间戳的往返有测试。写入 notes 需要 `haven >= 2.6.0` |
 
 `version` 可记录脚本语境，跨版本行为仍需单独验证。通用 `.ado` 执行、SSC 安装、Mata 子集、图形和兼容报告属于后续阶段。二进制 `.plugin`、完整 Mata 和分发 Stata 专有内容超出项目范围。现有原型适用于可信本地输入，权限隔离仍在规划中。[原型规格](docs/specs/m1-runtime.md) · [DTA 写入参考](packages/s2rdta/man/s2r_write_dta.Rd) · [安全策略](SECURITY.md)
+
+数值摘要内核的决策、回退契约和当前硬件上的实测结果分别见 [ADR-0006](docs/decisions/0006-native-summary-kernel.md) 和 [基准记录](docs/benchmarks/summary-kernel.md)。基准数字来自单台 Windows x86-64 机器，不构成跨平台性能承诺。
 
 ## 架构与路线图
 
