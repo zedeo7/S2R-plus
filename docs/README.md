@@ -11,9 +11,10 @@
 5. [路线图](roadmap.md)：M0–M4 主线里程碑、阶段交付与退出条件。
 6. [后续开发步骤](future-development.md)：M5–M8、阶段 13–20 的延伸路线、依赖与退出条件。
 7. [决策记录](decisions/)：已接受的命名与指标等架构决策。
-8. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：完整背景与 12 个阶段的工作方案。
+8. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：历史背景与原始工作方案。现行产品定位见 [ADR-0003](decisions/0003-r-first-analysis-system.md)。
 9. [M1 原型运行时规格](specs/m1-runtime.md)：设计审查、运行范围、数值验证和固化清单。
 10. 阶段 3 数据管理规格：[append](specs/append.md)、[merge](specs/merge.md) 和 [reshape](specs/reshape.md)。
+11. [零基础数据分析系统产品路线图](product-roadmap.md)：用户工作流、产品交付、完整替代与可用性验收。
 
 ## 文档约定
 

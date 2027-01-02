@@ -4,7 +4,7 @@ doc_id: s2r-architecture
 version: 0.1.0
 status: accepted
 language: zh-CN
-last_updated: 2026-01-01
+last_updated: 2027-01-02
 ---
 
 # S2R+ 架构契约
@@ -41,6 +41,8 @@ flowchart TD
 ```
 
 箭头表示编译期依赖或直接调用。`s2rcmds`、`s2rado`、`s2rmata` 和 `s2rgraph` 在加载时向运行时注册处理函数；运行时只保存这些回调，不 `Imports` 它们。`s2r` 负责组合和默认加载，不承载核心语言逻辑。
+
+计划中的零代码工作台位于 R 服务之上。它通过结构化操作传入数据引用和方法参数，并读取与 R 入口一致的结果、诊断和回放记录。工作台框架与部署细节留到入门原型验证后决策。[ADR-0003](decisions/0003-r-first-analysis-system.md) · [产品路线图](product-roadmap.md)
 
 ## 3. 九层模型与包归属
 
