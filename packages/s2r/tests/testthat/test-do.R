@@ -76,3 +76,35 @@ test_that("an unreadable script returns a failed result", {
   expect_false(result$ok)
   expect_length(result$diagnostics, 1L)
 })
+
+test_that("one do-file can append, join, and reshape local datasets", {
+  master <- tempfile(fileext = ".dta")
+  supplement <- tempfile("additional rows ", fileext = ".dta")
+  lookup <- tempfile(fileext = ".dta")
+  stata_path <- function(path) normalizePath(path, winslash = "/")
+
+  haven::write_dta(data.frame(ID = c(2, 1), Amount1 = c(20, 10), Amount2 = c(21, 11)),
+                   master, version = 14L)
+  haven::write_dta(data.frame(ID = 3, Amount1 = 30, Amount2 = 31), supplement, version = 14L)
+  regions <- data.frame(ID = 2:4, Region = c("east", "west", "south"))
+  attr(regions$Region, "label") <- "Lookup region"
+  haven::write_dta(regions, lookup, version = 14L)
+  script <- write_script(c(
+    sprintf('use "%s", clear', stata_path(master)),
+    sprintf('append using "%s", generate(Source)', stata_path(supplement)),
+    sprintf('merge 1:1 ID using "%s", keep(master match) nogenerate', stata_path(lookup)),
+    'reshape long Amount, i(ID) j(Period)'
+  ))
+  on.exit(unlink(c(master, supplement, lookup, script)))
+
+  result <- s2r_do(script)
+  expect_true(result$ok)
+  expect_length(result$diagnostics, 0L)
+  output <- as.data.frame(result$data)
+  expect_equal(as.double(output$ID), rep(1:3, each = 2L))
+  expect_equal(as.double(output$Period), rep(1:2, 3L))
+  expect_equal(as.double(output$Amount), c(10, 11, 20, 21, 30, 31))
+  expect_equal(as.double(output$Source), c(0, 0, 0, 0, 1, 1))
+  expect_identical(as.character(output$Region), rep(c("", "east", "west"), each = 2L))
+  expect_identical(attr(output$Region, "label"), "Lookup region")
+})

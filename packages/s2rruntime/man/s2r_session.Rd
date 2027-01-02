@@ -12,7 +12,7 @@ s2r_session(version = 19)
 
 s2r_register(
   session, name, handler, options = character(), allow_by = FALSE,
-  select_rows = TRUE, version = c(1, 20)
+  select_rows = TRUE, version = c(1, 20), option_arguments = character()
 )
 
 s2r_abort(
@@ -25,7 +25,8 @@ s2r_abort(
   \item{session}{A session created by \code{s2r_session()}.}
   \item{name}{Exact lowercase command name.}
   \item{handler}{Function of \code{session} and a parsed \code{call}.}
-  \item{options}{Supported bare option names.}
+  \item{options}{Supported lowercase option names.}
+  \item{option_arguments}{Subset of options that require a nonempty parenthesized argument.}
   \item{allow_by}{Whether to invoke the command independently for each group.}
   \item{select_rows}{Whether to evaluate observation qualifiers and provide selected rows.}
   \item{reason}{Stable reason code.}
@@ -42,6 +43,8 @@ Its call has \code{name}, \code{arguments}, \code{options}, \code{version},
 \code{span}, and \code{macros} fields. With row selection enabled, \code{rows}
 identifies the selected observations and \code{group_rows} identifies the group
 before qualifiers. Grouped calls add \code{group} and \code{group_index}.
+The call's \code{option_values} is a named list of argument text, preserving
+case. Options with nested parentheses are outside the current syntax subset.
 Handlers report expected failures with \code{s2r_abort()}.
 }
 \value{

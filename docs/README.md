@@ -13,6 +13,7 @@
 7. [决策记录](decisions/)：已接受的命名与指标等架构决策。
 8. [原始研究与实施基线](design/stata-compatible-r-runtime.md)：完整背景与 12 个阶段的工作方案。
 9. [M1 原型运行时规格](specs/m1-runtime.md)：设计审查、运行范围、数值验证和固化清单。
+10. 阶段 3 数据管理规格：[append](specs/append.md)、[merge](specs/merge.md) 和 [reshape](specs/reshape.md)。
 
 ## 文档约定
 
