@@ -32,4 +32,10 @@ other settings, and dataset state belong to the supplied session. The log is an
 in-memory record. Grouped calls support simple grouping variable lists and
 the sorting forms \code{bysort} and \code{by ..., sort:}. A script-level
 frontend error halts execution before processing any commands.
+
+Braced \code{if}/\code{else}, \code{while}, \code{foreach} and
+\code{forvalues} blocks are compiled before evaluation. Blocks and local
+programs retain the source spans of their body commands. Local programs
+defined by \code{program define} persist in the supplied session; each call
+has its own locals. The interpreter limits control-flow steps and nesting.
 }

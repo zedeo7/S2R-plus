@@ -20,6 +20,7 @@
 14. [数据整理命令规格](specs/data-shaping.md)：`count`、`sort`、`keep` 和 `drop` 的语法、排序、元数据与诊断。
 15. [原生摘要内核 ADR](decisions/0006-native-summary-kernel.md) 与 [基准结果](benchmarks/summary-kernel.md)：可选 C/SSE2 内核、纯 R 回退和实测限制。
 16. [推进进度与流程](progress.md)：可打钩的里程碑流程图、阶段清单与当前版本状态。
+17. [M1 语言契约与 M2 阶段验收](specs/m1-m2-runtime.md)，包含 DTA 边界、文件、控制流和估计证据索引。
 
 ## 文档约定
 

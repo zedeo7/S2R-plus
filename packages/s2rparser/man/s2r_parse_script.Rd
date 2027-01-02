@@ -12,9 +12,12 @@ references, and parse command or expression syntax into structured data.
 s2r_parse_script(lines, file = "<text>")
 s2r_expand_macros(statement, locals = list(), globals = list())
 s2r_parse_command(expanded)
-s2r_parse_expression(text, span = NULL, macros = list(), positions = NULL)
+s2r_parse_expression(text, span = NULL, macros = list(), positions = NULL,
+                     version = 19)
 }
 \arguments{
+  \item{version}{Effective language version for expression parsing. Version 4
+  gives unary signs precedence over exponentiation.}
   \item{lines}{Character vector of physical lines, or one multiline string.}
   \item{file}{Source label used in spans.}
   \item{statement}{Logical statement returned by \code{s2r_parse_script()}.}

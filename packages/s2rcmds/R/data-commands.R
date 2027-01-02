@@ -14,9 +14,7 @@ command_use <- function(session, call) {
   data <- read_using_dta(path)
   session$data <- data
   session$data_changed <- FALSE
-  if (!is.null(session$e$sample)) {
-    session$e$sample <- rep.int(FALSE, nrow(as.data.frame(data)))
-  }
+  s2rruntime::s2r_reindex_estimates(session, rep.int(NA_integer_, nrow(as.data.frame(data))))
   invisible(NULL)
 }
 

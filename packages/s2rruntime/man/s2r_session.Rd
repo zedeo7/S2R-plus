@@ -1,6 +1,7 @@
 \name{s2r_session}
 \alias{s2r_session}
 \alias{s2r_register}
+\alias{s2r_reindex_estimates}
 \alias{s2r_abort}
 \title{Create a script execution session}
 \description{
@@ -8,7 +9,8 @@ An execution session owns the command registry, data, macros, returned results,
 and version context.
 }
 \usage{
-s2r_session(version = 19)
+s2r_reindex_estimates(session, rows)
+s2r_session(version = 19, output_dir = NULL)
 
 s2r_register(
   session, name, handler, options = character(), allow_by = FALSE,
@@ -23,6 +25,10 @@ s2r_abort(
 \arguments{
   \item{version}{Initial target version for a session or an inclusive version range for a handler.}
   \item{session}{A session created by \code{s2r_session()}.}
+  \item{rows}{Indices of old rows in new dataset order, with \code{NA} for new
+  or unmatched rows. Reindexes active and stored sample masks for the current frame.}
+  \item{output_dir}{An existing local directory explicitly authorized for file output.
+  The default \code{NULL} disables file output from scripts.}
   \item{name}{Exact lowercase command name.}
   \item{handler}{Function of \code{session} and a parsed \code{call}.}
   \item{options}{Supported lowercase option names.}

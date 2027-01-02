@@ -20,12 +20,8 @@ command_append <- function(session, call) {
     check_new_variable(source_name, data)
     data[[source_name]] <- rep.int(seq.int(0L, length(paths)), c(master_size, sizes))
   }
-  estimate <- session$e
-  if (!is.null(estimate$sample)) {
-    estimate$sample <- c(estimate$sample, rep.int(FALSE, sum(sizes)))
-  }
   update_data(session, data)
-  session$e <- estimate
+  s2rruntime::s2r_reindex_estimates(session, c(seq_len(master_size), rep.int(NA_integer_, sum(sizes))))
   invisible(NULL)
 }
 

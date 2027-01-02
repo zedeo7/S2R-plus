@@ -64,7 +64,8 @@ s2r_execute_file <- function(session, path, stop_on_error = TRUE) {
 s2r_execute <- function(session, lines, file = "<text>", stop_on_error = TRUE) {
   stopifnot(inherits(session, "s2r_session"), is.logical(stop_on_error),
             length(stop_on_error) == 1L, !is.na(stop_on_error))
-  statements <- tryCatch(s2rparser::s2r_parse_script(lines, file), s2r_parse_error = identity)
+  statements <- tryCatch(compile_control_layout(s2rparser::s2r_parse_script(lines, file)),
+                         s2r_parse_error = identity)
   if (inherits(statements, "s2r_parse_error")) {
     failure <- diagnostic(statements, file_statement(file), session)
     session$rc <- failure$rc
@@ -79,45 +80,93 @@ s2r_execute <- function(session, lines, file = "<text>", stop_on_error = TRUE) {
     session$version <- outer_version
     session$active_version <- outer_active_version
   })
-  diagnostics <- list()
-  log <- list()
-  status <- 0L
+  context <- execution_context()
+  budget <- new.env(parent = emptyenv())
+  budget$remaining <- 100000L
+  budget$program_depth <- 0L
+  execute_nodes(session, statements, context, budget, stop_on_error)
+  script_result(session, context$diagnostics, context$log, context$rc)
+}
+
+execution_context <- function() {
+  context <- new.env(parent = emptyenv())
+  context$log <- list()
+  context$diagnostics <- list()
+  context$rc <- 0L
+  context$capturable <- TRUE
+  context$fatal <- FALSE
+  context
+}
+
+charge_execution_step <- function(budget) {
+  if (budget$remaining <= 0L) {
+    s2r_abort("execution_step_limit", "The script exceeded its control-flow execution budget.",
+              stage = "dispatch", suggestion = "Check loop conditions or run a smaller job.")
+  }
+  budget$remaining <- budget$remaining - 1L
+}
+
+execute_nodes <- function(session, statements, context, budget, stop_on_error, quiet = FALSE) {
   for (statement in statements) {
-    event <- execute_statement(session, statement)
+    event <- execute_statement(session, statement, budget, quiet)
     if (is.null(event)) {
       next
     }
-    log[[length(log) + 1L]] <- event$log
+    if (is.function(session$log_sink)) {
+      session$log_sink(session, event$log, event$diagnostic)
+    }
+    context$log[[length(context$log) + 1L]] <- event$log
+    for (entry in event$child$log) {
+      context$log[[length(context$log) + 1L]] <- entry
+    }
     session$rc <- event$log$rc
     if (!is.null(event$diagnostic)) {
-      diagnostics[[length(diagnostics) + 1L]] <- event$diagnostic
-      if (!event$diagnostic$captured) {
-        if (status == 0L) {
-          status <- event$diagnostic$rc
-        }
-        if (stop_on_error) {
-          break
-        }
+      context$diagnostics[[length(context$diagnostics) + 1L]] <- event$diagnostic
+    }
+    for (issue in event$child$diagnostics) {
+      context$diagnostics[[length(context$diagnostics) + 1L]] <- issue
+    }
+    if (event$log$rc != 0L) {
+      if (context$rc == 0L) {
+        context$rc <- event$log$rc
+        context$capturable <- event$capturable
       }
+      context$fatal <- event$fatal
+      if (stop_on_error || context$fatal) break
     }
   }
-  script_result(session, diagnostics, log, status)
+  invisible(NULL)
 }
 
-execute_statement <- function(session, statement) {
+execute_statement <- function(session, statement, budget, inherited_quiet) {
   expanded <- statement
   call <- NULL
+  child <- NULL
   warnings <- character()
   outcome <- tryCatch(
     withCallingHandlers({
-      expanded <- s2rparser::s2r_expand_macros(statement, session$locals, session$globals)
+      charge_execution_step(budget)
+      block <- !is.null(statement$kind) && statement$kind != "program"
+      expanded <- if (block) block_header(statement, session) else
+        s2rparser::s2r_expand_macros(statement, session$locals, session$globals)
       call <- s2rparser::s2r_parse_command(expanded)
       if (is.null(call)) {
         return(NULL)
       }
       call$version <- call$version %or% session$version
       validate_version(call$version)
-      dispatch_command(session, call)
+      quiet <- inherited_quiet || any(c("capture", "quietly") %in% call$prefixes)
+      if (block) {
+        child <- execution_context()
+        run_control_block(session, statement, call, child, budget, quiet)
+      } else if (identical(statement$kind, "program")) {
+        define_local_program(session, statement, call)
+      } else if (exists(call$name, envir = session$programs, inherits = FALSE)) {
+        child <- execution_context()
+        run_local_program(session, call, child, budget, quiet)
+      } else {
+        dispatch_command(session, call)
+      }
     }, warning = function(warning) {
       warnings <<- c(warnings, conditionMessage(warning))
       invokeRestart("muffleWarning")
@@ -127,12 +176,29 @@ execute_statement <- function(session, statement) {
   failure <- NULL
   prefixes <- call$prefixes %or% if (inherits(outcome, "s2r_parse_error")) outcome$prefixes
   capture <- "capture" %in% prefixes
-  quiet <- capture || "quietly" %in% prefixes
-  raw_rc <- 0L
+  quiet <- inherited_quiet || capture || "quietly" %in% prefixes
+  raw_rc <- child$rc %or% 0L
+  fatal <- isTRUE(child$fatal)
+  capturable <- child$capturable %or% TRUE
   if (inherits(outcome, "error")) {
-    captured <- capture && inherits(outcome, c("s2r_runtime_error", "s2r_parse_error"))
-    failure <- diagnostic(outcome, call %or% expanded, session, captured)
+    fatal <- identical(outcome$reason, "execution_step_limit")
+    capturable <- !fatal && inherits(outcome, c("s2r_runtime_error", "s2r_parse_error"))
+    failure <- diagnostic(outcome, call %or% expanded, session, capture && capturable)
     raw_rc <- failure$rc
+  }
+  captured <- capture && capturable && raw_rc != 0L
+  if (captured && !is.null(child)) {
+    child$diagnostics <- lapply(child$diagnostics, function(issue) {
+      issue$captured <- TRUE
+      issue
+    })
+    child$log <- lapply(child$log, function(entry) {
+      if (entry$rc != 0L) {
+        entry$captured <- TRUE
+        entry$rc <- 0L
+      }
+      entry
+    })
   }
   if (capture) {
     session$capture_rc <- raw_rc
@@ -140,15 +206,18 @@ execute_statement <- function(session, statement) {
   version <- call$version %or% session$version
   list(
     diagnostic = failure,
+    child = child,
+    capturable = capturable,
+    fatal = fatal,
     log = list(
       name = call$name,
       span = call$span %or% statement$span,
       macros = call$macros %or% expanded$macros %or% list(),
       version = version,
       quiet = quiet,
-      captured = !is.null(failure) && failure$captured,
+      captured = captured,
       command_rc = raw_rc,
-      rc = if (!is.null(failure) && !failure$captured) raw_rc else 0L,
+      rc = if (captured) 0L else raw_rc,
       warnings = if (!quiet) warnings else character(),
       output = if (!quiet && is.null(failure)) outcome
     )

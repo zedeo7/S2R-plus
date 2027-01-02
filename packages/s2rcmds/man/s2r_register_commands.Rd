@@ -8,11 +8,11 @@ s2r_register_commands(session)
   \item{session}{An S2R+ runtime session.}
 }
 \description{
-Registers \code{use}, \code{append}, \code{merge}, \code{reshape},
-\code{generate}, \code{replace}, \code{summarize}, \code{regress} and
-\code{predict} in the supplied session. The command subset covers local DTA
-input, keyed joins and numeric-period reshaping, plain variable names,
-unweighted summaries, full-rank ordinary least squares, linear predictions
-and residuals.
+Registers local DTA input and output, in-memory frames, data management,
+unweighted descriptive statistics, ordinary least squares, binary logistic
+regression and postestimation. This includes \code{ttest}, \code{tabulate},
+\code{estimates}, \code{predict}, \code{test} and \code{lincom}.
+The \code{save}, \code{log}, \code{file} and \code{postfile} command subsets
+require an explicitly authorized output directory in the supplied session.
 }
 \value{The session, invisibly, after updating its command registry.}

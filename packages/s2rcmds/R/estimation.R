@@ -80,13 +80,21 @@ command_regress <- function(session, call) {
 command_predict <- function(session, call) {
   data <- command_data(session)
   estimate <- session$e
-  if (is.null(estimate) || !identical(estimate$cmd, "regress")) {
-    s2r_abort("estimates_not_found", "No active regress estimate is available.",
-              rc = 301L, stage = "postestimation", suggestion = "Run regress before predict.")
+  if (length(estimate$cmd) != 1L || !estimate$cmd %in% c("regress", "logit")) {
+    s2r_abort("estimates_not_found", "No active regress or logit estimate is available.",
+              rc = 301L, stage = "postestimation", suggestion = "Fit a supported model before predict.")
   }
   if (length(call$options) > 1L) {
     s2r_abort("conflicting_prediction_options", "Choose one prediction statistic.",
-              stage = "postestimation", suggestion = "Specify either xb or residuals.")
+              stage = "postestimation", suggestion = "Use one statistic supported by the active model.")
+  }
+  logit <- estimate$cmd == "logit"
+  supported <- if (logit) c("pr", "xb") else c("xb", "residuals")
+  statistic <- if (length(call$options)) call$options[[1L]] else supported[[1L]]
+  if (!statistic %in% supported) {
+    s2r_abort("unsupported_prediction_statistic",
+              sprintf("The %s model does not support predict, %s.", estimate$cmd, statistic),
+              stage = "postestimation", suggestion = paste("Use", paste(supported, collapse = " or ")))
   }
   words <- strsplit(trimws(call$arguments), "[[:space:]]+")[[1L]]
   if (!length(words)) {
@@ -99,10 +107,15 @@ command_predict <- function(session, call) {
     s2r_abort("type_mismatch", "Prediction requires numeric storage.", rc = 109L,
               stage = "postestimation", suggestion = "Choose float or double storage.")
   }
-  design <- model_matrix(data, estimate$predictors, call$rows, estimate$constant)
+  predictors <- if (is.null(estimate$predict_variables)) estimate$predictors else estimate$predict_variables
+  design <- model_matrix(data, predictors, call$rows, estimate$constant)
   values <- as.vector(design %*% estimate$b)
-  if ("residuals" %in% call$options) {
-    values <- model_column(data, estimate$depvar, call$rows) - values
+  if (statistic == "residuals") {
+    outcome <- if (is.null(estimate$predict_outcome)) estimate$depvar else estimate$predict_outcome
+    values <- model_column(data, outcome, call$rows) - values
+  } else if (statistic == "pr") {
+    values[!is.finite(values)] <- NA_real_
+    values <- stats::plogis(values)
   }
   data[[target$name]] <- new_column(values, call$rows, nrow(data), target$storage)
   update_data(session, data)

@@ -43,9 +43,7 @@ subset_data_rows <- function(session, rows) {
       attributes(subset[[name]]) <- column_attributes
     }
   }
-  if (!is.null(session$e$sample) && length(session$e$sample) == nrow(data)) {
-    session$e$sample <- session$e$sample[rows]
-  }
+  s2rruntime::s2r_reindex_estimates(session, rows)
   session$data <- s2rdta::s2r_data(subset)
   session$data_changed <- TRUE
   invisible(NULL)

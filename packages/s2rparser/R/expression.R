@@ -50,7 +50,7 @@ lex_expression <- function(text, fail) {
             value <- as.numeric(number)
             if (!is.finite(value)) fail("numeric_literal_overflow", "Use a finite numeric literal.", index)
             token <- list(kind = "literal", value = value, start = index, end = index + nchar(number) - 1L)
-        } else if (char %in% c("(", ")", ",")) {
+        } else if (char %in% c("(", ")", "[", "]", ",")) {
             token <- list(kind = char, value = char, start = index, end = index)
         } else {
             pair <- paste0(char, next_char)
@@ -70,7 +70,8 @@ lex_expression <- function(text, fail) {
     tokens[seq_len(count + 1L)]
 }
 
-s2r_parse_expression <- function(text, span = NULL, macros = list(), positions = NULL) {
+s2r_parse_expression <- function(text, span = NULL, macros = list(), positions = NULL,
+                                 version = 19) {
     stopifnot(is.character(text), length(text) == 1L, !is.na(text))
     fail <- function(code, message, offset) {
         position <- statement_span(list(span = span, positions = positions), offset, offset)
@@ -98,6 +99,13 @@ s2r_parse_expression <- function(text, span = NULL, macros = list(), positions =
         if (token$kind == "literal") return(list(type = "literal", value = token$value))
         if (token$kind == "missing") return(list(type = "missing", tag = token$value))
         if (token$kind == "identifier") {
+            if (token$value %in% c("_b", "_coef") && peek()$kind == "[") {
+                consume()
+                coefficient <- peek()
+                expect("identifier")
+                expect("]")
+                return(list(type = "coefficient", name = coefficient$value))
+            }
             if (peek()$kind != "(") return(list(type = "variable", name = token$value))
             consume()
             args <- list()
@@ -117,7 +125,7 @@ s2r_parse_expression <- function(text, span = NULL, macros = list(), positions =
             return(expression)
         }
         if (token$kind == "operator" && token$value %in% c("!", "-", "+")) {
-            minimum <- if (token$value == "!") 15L else 13L
+            minimum <- if (token$value == "!" || version <= 4) 15L else 13L
             operand <- read_binary(minimum, depth + 1L)
             return(list(type = "unary", op = token$value, operand = operand))
         }

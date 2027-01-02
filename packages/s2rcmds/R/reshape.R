@@ -32,6 +32,7 @@ command_reshape <- function(session, call) {
   }
   update_data(session, output)
   session$e <- list()
+  s2rruntime::s2r_reindex_estimates(session, rep.int(NA_integer_, nrow(output)))
   invisible(NULL)
 }
 

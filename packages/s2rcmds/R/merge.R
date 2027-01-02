@@ -48,15 +48,8 @@ command_merge <- function(session, call) {
   }
   output <- combined_dataset_metadata(output, master, list(using))
 
-  sample <- session$e$sample
-  if (!is.null(sample)) {
-    sample <- sample[rows$master]
-    sample[is.na(sample)] <- FALSE
-  }
   update_data(session, output)
-  if (!is.null(sample)) {
-    session$e$sample <- sample
-  }
+  s2rruntime::s2r_reindex_estimates(session, rows$master)
   data.frame(result = label, N = tabulate(codes, nbins = 3L), stringsAsFactors = FALSE)
 }
 
