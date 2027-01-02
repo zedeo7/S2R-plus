@@ -74,6 +74,7 @@ last_updated: 2027-01-02
 - `merge/append/reshape` 的 Stata 语义和元数据传播；完成 `haven` 与自研解析器的边界研究。
 - 已实现本地 R 侧读写接口与版本 14 的往返测试。实际格式和元数据覆盖由 [DTA 读写规格](specs/m1-runtime.md#阶段-3-的首个交付) 记录。
 - 已实现按变量名追加、按键合并及长宽格式转换的首批子集。各命令的语法、元数据规则和测试见 [append](specs/append.md)、[merge](specs/merge.md) 和 [reshape](specs/reshape.md)。
+- 已实现 `count`、`sort`、`keep` 和 `drop` 的首批子集，覆盖 `if/in` 选行、稳定排序和列选择；规则见 [数据整理命令规格](specs/data-shaping.md)。
 
 ### 阶段 4：原语命令集
 

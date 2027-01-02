@@ -1,4 +1,5 @@
 export(s2r_register_commands)
+useDynLib(s2rcmds, .registration = TRUE)
 importFrom(s2rdta,s2r_data)
 importFrom(s2rdta,s2r_read_dta)
 importFrom(s2rruntime,s2r_abort)

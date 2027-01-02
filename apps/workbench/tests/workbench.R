@@ -87,3 +87,81 @@ testthat::test_that("the application keeps previews separate and exports its cur
     testthat::expect_identical(state$import_notice$key, "file_type")
   })
 })
+
+testthat::test_that("two-group comparison uses a Welch t test with explicit group and exclusion rules", {
+  data <- data.frame(
+    score = c(10, 12, 14, 20, 22, 24, NA, 30, 40),
+    group = c("A", "A", "A", "B", "B", "B", "A", "", NA)
+  )
+  result <- app$workbench_analyze(data, "score", "group", compare = TRUE)
+  reference <- stats::t.test(c(10, 12, 14), c(20, 22, 24), var.equal = FALSE, conf.level = 0.95)
+  testthat::expect_true(result$compare)
+  testthat::expect_null(result$estimate)
+  testthat::expect_equal(result$test$group1, "A")
+  testthat::expect_equal(result$test$group2, "B")
+  testthat::expect_equal(result$groups$N, c(3L, 3L))
+  testthat::expect_equal(result$groups$mean, c(12, 22))
+  testthat::expect_equal(result$test$diff, -10)
+  testthat::expect_equal(result$test$statistic, unname(reference$statistic), tolerance = 1e-12)
+  testthat::expect_equal(result$test$df, unname(reference$parameter), tolerance = 1e-12)
+  testthat::expect_equal(result$test$p_value, reference$p.value, tolerance = 1e-12)
+  testthat::expect_equal(c(result$test$conf_low, result$test$conf_high),
+                         as.numeric(reference$conf.int), tolerance = 1e-12)
+  testthat::expect_equal(result$test$n_used, 6L)
+  testthat::expect_equal(result$summary$N, 8L)
+
+  numeric_group <- app$workbench_analyze(
+    data.frame(score = c(1, 2, 3, 4), group = c(1, 1, 2, 2)),
+    "score", "group", compare = TRUE
+  )
+  testthat::expect_equal(numeric_group$test$group1, "1")
+  testthat::expect_equal(numeric_group$test$group2, "2")
+
+  testthat::expect_error(app$workbench_analyze(
+    data.frame(score = 1:6, group = c("A", "A", "B", "B", "C", "C")),
+    "score", "group", compare = TRUE), "two_groups")
+  testthat::expect_error(app$workbench_analyze(
+    data.frame(score = c(1, 2, 3), group = c("A", "B", "B")),
+    "score", "group", compare = TRUE), "insufficient_groups")
+  testthat::expect_error(app$workbench_analyze(
+    data.frame(score = c(1, 1, 2, 2), group = c("A", "A", "B", "B")),
+    "score", "group", compare = TRUE), "constant_groups")
+  testthat::expect_error(app$workbench_analyze(data, "score", "", compare = TRUE), "invalid_variables")
+  testthat::expect_error(app$workbench_analyze(data, "score", "group"), "invalid_variables")
+})
+
+testthat::test_that("the application runs and exports a two-group comparison", {
+  csv <- tempfile(fileext = ".csv")
+  report <- tempfile(fileext = ".html")
+  utils::write.csv(
+    data.frame(score = c(10, 12, 14, 20, 22, 24), group = c("A", "A", "A", "B", "B", "B")),
+    csv, row.names = FALSE
+  )
+  on.exit(unlink(c(csv, report)))
+
+  shiny::testServer(app$workbench_server, {
+    session$setInputs(language = "en",
+                      upload = data.frame(name = "groups.csv", datapath = csv))
+    session$setInputs(compare_groups = TRUE)
+    session$setInputs(outcome = "score", predictor = "group", run_analysis = 1L)
+    result <- current_analysis()
+    testthat::expect_equal(result$test$diff, -10)
+    testthat::expect_equal(nrow(result$groups), 2L)
+    html <- as.character(output$analysis_tables$html)
+    testthat::expect_match(html, "Welch t test", fixed = TRUE)
+    testthat::expect_match(html, "A − B", fixed = TRUE)
+    testthat::expect_match(as.character(output$plot_panel$html), 'id="chart"', fixed = TRUE)
+
+    write_report(report)
+    exported <- paste(readLines(report, encoding = "UTF-8"), collapse = "\n")
+    testthat::expect_match(exported, "Two-group comparison", fixed = TRUE)
+    testthat::expect_match(exported, "Welch t test", fixed = TRUE)
+    testthat::expect_match(exported, "A − B", fixed = TRUE)
+    testthat::expect_match(exported, "data:image/png;base64,", fixed = TRUE)
+
+    session$setInputs(compare_groups = FALSE)
+    testthat::expect_null(current_analysis())
+    session$setInputs(outcome = "score", predictor = "group", run_analysis = 2L)
+    testthat::expect_identical(state$analysis_notice$key, "invalid_variables")
+  })
+})
