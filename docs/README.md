@@ -15,6 +15,7 @@
 9. [M1 原型运行时规格](specs/m1-runtime.md)：设计审查、运行范围、数值验证和固化清单。
 10. 阶段 3 数据管理规格：[append](specs/append.md)、[merge](specs/merge.md) 和 [reshape](specs/reshape.md)。
 11. [零基础数据分析系统产品路线图](product-roadmap.md)：用户工作流、产品交付、完整替代与可用性验收。
+12. [零基础分析原型规格](specs/beginner-workbench.md)：本地工作台的导入、清洗、分析、导出和验收数据。
 
 ## 文档约定
 

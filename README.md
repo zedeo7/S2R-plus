@@ -11,7 +11,7 @@
 
 S2R+ 是一个独立的 Stata 源码兼容运行时。它解析本地 `.do` 文件，按语句展开宏，并在 R 中执行受支持的命令。当前原型可以读取本地 `.dta` 数据、生成和替换变量、计算摘要、拟合普通最小二乘回归并生成预测。运行时无需安装 Stata。
 
-项目的长期目标是用 R 完整承接 Stata 分析工作流。规划中的双语零代码工作台将引导用户完成导入、清洗、分析、绘图、报告和项目回放，并为现有脚本提供迁移入口。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
+项目的长期目标是用 R 完整承接 Stata 分析工作流。双语零代码工作台初版覆盖导入、清洗、分析、绘图与报告。项目回放和现有脚本迁移入口在后续阶段扩展。工作台与兼容运行时共用 R 计算内核，分别验证源码兼容、工作流替代和零基础任务完成。[产品路线图](docs/product-roadmap.md) · [ADR-0003](docs/decisions/0003-r-first-analysis-system.md)
 
 > [!IMPORTANT]
 > **Pre-alpha · M1 原型。** 兼容范围以项目测试为准。适合用合成数据和可信脚本评估迁移可行性。涉及研究或生产结果时，请对照原流程验证数值和语义。[M1 原型规格](docs/specs/m1-runtime.md)
@@ -37,6 +37,14 @@ for (package in packages) {
 ```
 
 ## 运行一个完整示例
+
+### 在图形化工作台中运行
+
+安装上述 R 包后，在 R 中运行 `install.packages(c("shiny", "readr"), repos = "https://cloud.r-project.org")`。从仓库根目录运行 `Rscript tools/run_workbench.R`，浏览器会打开本地工作台。使用 RStudio 时，也可打开 `apps/workbench/app.R` 并点击 **Run App**。
+
+在页面上依次选择 **导入、清洗、分析、报告**。可用内置练习数据，也可导入本地 CSV 或 DTA，预览并应用清洗，再运行摘要或线性回归。报告可导出为离线 HTML，清洗后数据可下载为 CSV。[初版范围和验收数据](docs/specs/beginner-workbench.md)
+
+### 在 R 中运行脚本
 
 下面的 R 代码会在临时目录中生成一份合成数据和脚本。回归使用前五行，预测覆盖全部六行。
 
