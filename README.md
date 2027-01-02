@@ -131,6 +131,8 @@ shaped$r$mean                # 13.8；count 的 r(N) 已被随后的 summarize �
 
 `version` 可记录脚本语境，跨版本行为仍需单独验证。通用 `.ado` 执行、SSC 安装、Mata 子集、图形和兼容报告属于后续阶段。二进制 `.plugin`、完整 Mata 和分发 Stata 专有内容超出项目范围。现有原型适用于可信本地输入，权限隔离仍在规划中。[原型规格](docs/specs/m1-runtime.md) · [DTA 写入参考](packages/s2rdta/man/s2r_write_dta.Rd) · [安全策略](SECURITY.md)
 
+开发分支新增扩展宏、字符串与日期表达式、版本化求值、DTA 8–15 合成往返矩阵、内存帧、控制流及授权写入。统计脚本可运行 Logit、t 检验、列联表、估计存取与 Wald 推断。各项参数和剩余验收范围见 [M1/M2 规格](docs/specs/m1-m2-runtime.md)。
+
 ## 架构与路线图
 
 | 包 | 职责 |
@@ -168,8 +170,8 @@ Rscript tools/check_r_packages.R
 ```mermaid
 flowchart TD
     subgraph TECH["技术主线"]
-        M0["✅ M0 · 基础与边界<br/>阶段 0 · v0.1.0"] --> M1["🟡 M1 · 端到端原型<br/>阶段 1 已交付 · 阶段 2 进行中"]
-        M1 --> M2["🟡 M2 · 数据、原语与估计<br/>阶段 3–5 首批子集已交付"]
+        M0["✅ M0 · 基础与边界<br/>阶段 0 · v0.1.0"] --> M1["🟡 M1 · 端到端原型<br/>阶段 1 已发布 · 阶段 2 待合入"]
+        M1 --> M2["🟡 M2 · 数据、原语与估计<br/>主要子集已实现 · 外部证据待补"]
         M2 --> M3["⬜ M3 · ado、内容与 Mata<br/>阶段 6–8"]
         M3 --> M4["⬜ M4 · 输出、兼容性与发布<br/>阶段 9–12"]
         M4 --> M5["⬜ M5–M8 · 后续深化<br/>阶段 13–20"]

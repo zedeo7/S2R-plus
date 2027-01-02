@@ -16,8 +16,8 @@ last_updated: 2027-01-02
 ```mermaid
 flowchart TD
     subgraph TECH["技术主线"]
-        M0["✅ M0 · 基础与边界<br/>阶段 0 · v0.1.0"] --> M1["🟡 M1 · 端到端原型<br/>阶段 1 已交付 · 阶段 2 进行中"]
-        M1 --> M2["🟡 M2 · 数据、原语与估计<br/>阶段 3–5 首批子集已交付"]
+        M0["✅ M0 · 基础与边界<br/>阶段 0 · v0.1.0"] --> M1["🟡 M1 · 端到端原型<br/>阶段 1 已发布 · 阶段 2 待合入"]
+        M1 --> M2["🟡 M2 · 数据、原语与估计<br/>主要子集已实现 · 外部证据待补"]
         M2 --> M3["⬜ M3 · ado、内容与 Mata<br/>阶段 6–8"]
         M3 --> M4["⬜ M4 · 输出、兼容性与发布<br/>阶段 9–12"]
         M4 --> M5["⬜ M5–M8 · 后续深化<br/>阶段 13–20"]
@@ -50,16 +50,20 @@ flowchart TD
 ### M1 · 端到端原型（阶段 1–2）— 🟡 进行中
 
 - [x] 阶段 1 最小垂直切片：五个 R 包、本地 DTA、宏展开、`generate/replace`、`summarize`、`regress`、`predict` 与结构化诊断
-- [ ] 阶段 2 解析器与运行时固化（[#4](https://github.com/zedeo7/S2R-plus/issues/4)）
+- [x] 阶段 2 解析器与运行时固化。本次开发包含扩展宏、字符串与日期表达式、真实版本行为差异及结构化诊断测试。[语言契约](specs/m1-m2-runtime.md)
+- [ ] 将阶段 2 合入发布主线并复核阶段 issue（[#4](https://github.com/zedeo7/S2R-plus/issues/4)）
 
 ### M2 · 数据、原语与估计（阶段 3–5）— 🟡 进行中
 
 - [x] 本地 DTA 14 读写与标签、显示格式、notes、扩展缺失往返
 - [x] `append`、`merge`、`reshape` 与 `count`、`sort`、`keep`、`drop` 的首批子集
 - [x] 无权重 `summarize`（可选 C + SSE2 内核与纯 R 回退）、`regress`、`predict` 与结果对象
-- [ ] 阶段 3 其余数据模型与 I/O 范围（[#5](https://github.com/zedeo7/S2R-plus/issues/5)）
-- [ ] 阶段 4 原语命令集，如 `rename`、`recode`、`egen`、`bysort`（[#6](https://github.com/zedeo7/S2R-plus/issues/6)）
-- [ ] 阶段 5 估计框架与 `logit`、`ttest`、`tabulate` 等（[#7](https://github.com/zedeo7/S2R-plus/issues/7)）；工作台 Welch 比较不计作运行时 `ttest` 已实现
+- [x] DTA 8–15 合成往返矩阵和帧子集。[DTA 适配器边界](decisions/0007-dta-adapter-boundary.md)
+- [x] 数据原语、控制流、本地程序、授权文件输出。[阶段验收范围](specs/m1-m2-runtime.md)
+- [x] `logit`、`ttest`、`tabulate` 和通用估计后接口，含独立数值断言。[核心统计](specs/core-statistics.md)
+- [ ] 复核外部历史 DTA、旧编码和未覆盖的格式范围（[#5](https://github.com/zedeo7/S2R-plus/issues/5)）
+- [ ] 冻结经许可审核的真实脚本语料并统计原语需求（[#6](https://github.com/zedeo7/S2R-plus/issues/6)）
+- [ ] 复核阶段 5 的兼容范围与数值证据（[#7](https://github.com/zedeo7/S2R-plus/issues/7)）
 
 ### 产品线 — 🟡 原型已交付，产品化未开始
 

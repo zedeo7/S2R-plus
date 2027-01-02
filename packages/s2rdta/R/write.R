@@ -13,6 +13,7 @@ s2r_write_dta <- function(data, path, version = 14L, overwrite = FALSE) {
   data <- as.data.frame(s2r_data(data))
   validate_dta_columns(data)
   validate_dta_metadata(data)
+  validate_dta_version(data, version)
 
   parent <- dirname(path)
   if (!dir.exists(parent)) {
@@ -74,5 +75,26 @@ validate_dta_metadata <- function(data) {
       !is.null(attr(data, "haven_meta", exact = TRUE)) || any(modern_column_metadata)) {
     stop("Writing DTA notes and structured metadata requires haven 2.6.0 or later.",
          call. = FALSE)
+  }
+}
+
+validate_dta_version <- function(data, version) {
+  if (version < 13L && any(vapply(data, function(column) {
+    is.character(column) && any(nchar(column, type = "bytes", allowNA = TRUE) > 244L, na.rm = TRUE)
+  }, logical(1)))) {
+    stop("DTA versions 8 through 12 cannot preserve strings longer than 244 bytes. Use version 13 or later.",
+         call. = FALSE)
+  }
+  if (version < 14L) {
+    strings <- c(names(data), attr(data, "label", exact = TRUE), attr(data, "notes", exact = TRUE),
+                 unlist(lapply(data, function(column) {
+                   c(if (is.character(column)) unclass(column), levels(column),
+                     attr(column, "label", exact = TRUE), names(attr(column, "labels", exact = TRUE)))
+                 }), use.names = FALSE))
+    if (any(nchar(enc2utf8(strings), type = "bytes", allowNA = TRUE) !=
+            nchar(enc2utf8(strings), type = "chars", allowNA = TRUE), na.rm = TRUE)) {
+      warning("DTA versions before 14 do not declare Unicode. For non-ASCII text, use version 14 or later.",
+              call. = FALSE)
+    }
   }
 }

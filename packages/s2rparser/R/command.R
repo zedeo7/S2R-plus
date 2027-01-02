@@ -128,7 +128,8 @@ s2r_parse_command <- function(expanded) {
     condition <- NULL
     in_text <- NULL
     options <- ""
-    raw <- word %in% c("local", "global")
+    raw <- word %in% c("local", "global", "if", "else", "while", "foreach", "forvalues",
+                      "args", "syntax", "return", "ereturn")
     markers <- command_markers(left, fail, raw = raw)
     if (!raw) {
         sections <- Filter(function(token) token$kind %in% c("if", "in", ","), markers)
@@ -157,7 +158,7 @@ s2r_parse_command <- function(expanded) {
         }
     }
     args <- fragment(1L, args_end)
-    list(name = word, args = args$text, arguments_span = args$span,
+    list(name = word, args = args$text, raw_arguments = left, arguments_span = args$span,
          arguments_positions = args$positions, if_text = condition$text,
          if_span = condition$span, if_positions = condition$positions, in_text = in_text,
          options = options, prefixes = prefixes, by = by, by_sort = by_sort,

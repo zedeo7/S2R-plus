@@ -77,6 +77,34 @@ test_that("an unreadable script returns a failed result", {
   expect_length(result$diagnostics, 1L)
 })
 
+test_that("the public entry point runs versioned code and publishes authorized results", {
+  directory <- tempfile()
+  dir.create(directory)
+  input <- tempfile(fileext = ".dta")
+  haven::write_dta(data.frame(x = 1:3), input, version = 14L)
+  script <- write_script(c(
+    sprintf('use "%s", clear', normalizePath(input, winslash = "/")),
+    "version 4: generate double old = -x^2",
+    "generate double modern = -x^2",
+    "log using analysis, text", "count if x >= 2",
+    "postfile counts n using results, double", "post counts (r(N))",
+    "postclose counts", "log close", "save transformed"
+  ))
+  on.exit({
+    unlink(c(input, script))
+    unlink(directory, recursive = TRUE)
+  })
+
+  result <- s2r_do(script, output_dir = directory)
+  expect_true(result$ok)
+  transformed <- haven::read_dta(file.path(directory, "transformed.dta"))
+  expect_equal(as.double(transformed$old), c(1, 4, 9))
+  expect_equal(as.double(transformed$modern), c(-1, -4, -9))
+  expect_equal(as.double(haven::read_dta(file.path(directory, "results.dta"))$n), 2)
+  expect_true(any(grepl("^\\. count", readLines(file.path(directory, "analysis.log")))))
+  expect_identical(s2r_do(script)$diagnostics[[1L]]$reason, "output_not_authorized")
+})
+
 test_that("one do-file can append, join, and reshape local datasets", {
   master <- tempfile(fileext = ".dta")
   supplement <- tempfile("additional rows ", fileext = ".dta")

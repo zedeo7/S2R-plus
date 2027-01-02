@@ -24,6 +24,8 @@ requires haven 2.6.0 or later. Exact file metadata and storage types depend on
 the chosen DTA version and the installed haven version. Factor levels are
 encoded as value labels, dates and times use the DTA representation in UTC,
 and R row names are omitted.
+Files earlier than version 13 reject strings longer than 244 bytes.
+Non-ASCII text warns when writing formats earlier than version 14.
 }
 \value{The normalized output path, invisibly.}
 \seealso{\code{\link{s2r_read_dta}}}

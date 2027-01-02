@@ -30,9 +30,7 @@ group_for_call <- function(session, call, frame) {
       attr(reordered, name) <- metadata[[name]]
     }
     session$data <- s2rdta::s2r_data(reordered)
-    if (length(session$e$sample) == length(all_rows)) {
-      session$e$sample <- session$e$sample[ordering]
-    }
+    s2r_reindex_estimates(session, ordering)
     session$data_changed <- TRUE
     frame <- as.data.frame(session$data)
   }

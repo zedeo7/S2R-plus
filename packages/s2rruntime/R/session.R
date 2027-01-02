@@ -1,5 +1,15 @@
-s2r_session <- function(version = 19) {
+s2r_session <- function(version = 19, output_dir = NULL) {
   validate_version(version)
+  if (!is.null(output_dir)) {
+    stopifnot(is.character(output_dir), length(output_dir) == 1L,
+              !is.na(output_dir), nzchar(output_dir),
+              !startsWith(output_dir, "//"), !startsWith(output_dir, "\\\\"),
+              !grepl("^[A-Za-z][A-Za-z0-9+.-]*://", output_dir), dir.exists(output_dir))
+    output_dir <- normalizePath(output_dir, winslash = "/", mustWork = TRUE)
+    if (startsWith(output_dir, "//")) {
+      stop("output_dir must be a local directory.", call. = FALSE)
+    }
+  }
   session <- new.env(parent = emptyenv())
   session$data <- NULL
   session$data_changed <- FALSE
@@ -8,9 +18,12 @@ s2r_session <- function(version = 19) {
   session$locals <- new.env(parent = emptyenv())
   session$globals <- new.env(parent = emptyenv())
   session$registry <- new.env(parent = emptyenv())
+  session$programs <- new.env(parent = emptyenv())
+  session$program_frame <- NULL
   session$version <- version
   session$active_version <- version
-  session$settings <- list(type = "float", more = TRUE)
+  session$settings <- list(type = "float", more = TRUE, level = 95)
+  session$output_dir <- output_dir
   session$rc <- 0L
   session$capture_rc <- 0L
   session$group_rows <- NULL
@@ -60,6 +73,13 @@ register_language_commands <- function(session) {
   }, select_rows = FALSE)
   s2r_register(session, "set", set_setting, select_rows = FALSE)
   s2r_register(session, "display", display_expression, select_rows = FALSE)
+  s2r_register(session, "program", program_command, select_rows = FALSE)
+  s2r_register(session, "args", program_args, select_rows = FALSE)
+  s2r_register(session, "syntax", program_syntax, select_rows = FALSE)
+  s2r_register(session, "return", function(session, call) program_return(session, call, "r"),
+               select_rows = FALSE)
+  s2r_register(session, "ereturn", function(session, call) program_return(session, call, "e"),
+               select_rows = FALSE)
 }
 
 scalar_rows <- function(session) {
@@ -91,12 +111,21 @@ set_setting <- function(session, call) {
   parts <- strsplit(trimws(call$arguments), "[[:space:]]+")[[1L]]
   if (length(parts) != 2L) {
     s2r_abort("invalid_setting", "Expected a setting name and one value.",
-              suggestion = "Use set more on/off, set type float/double or set version #.")
+              suggestion = "Use set more on/off, set type float/double, set level # or set version #.")
   }
   name <- parts[[1L]]
   value <- parts[[2L]]
   if (name == "version") {
     return(set_version(session, value))
+  }
+  if (name == "level") {
+    if (!grepl("^[0-9]+([.][0-9]{1,2})?$", value) ||
+        as.numeric(value) < 10 || as.numeric(value) > 99.99) {
+      s2r_abort("invalid_level", "Confidence level must be from 10 through 99.99.",
+                suggestion = "Use up to two decimal places, for example set level 95.")
+    }
+    session$settings$level <- as.numeric(value)
+    return(invisible(NULL))
   }
   if (name == "more" && value %in% c("on", "off")) {
     session$settings$more <- value == "on"
@@ -104,7 +133,7 @@ set_setting <- function(session, call) {
     session$settings$type <- value
   } else {
     s2r_abort("unsupported_setting", sprintf("Setting '%s %s' is outside the implemented subset.", name, value),
-              suggestion = "Use set more on/off, set type float/double or set version #.")
+              suggestion = "Use set more on/off, set type float/double, set level # or set version #.")
   }
   invisible(NULL)
 }
@@ -122,10 +151,9 @@ set_macro <- function(session, call, global) {
     s2r_abort("invalid_macro_assignment", "Expected whitespace or an assignment after the macro name.")
   }
   if (startsWith(value, ":")) {
-    s2r_abort("unsupported_macro_function", "Extended macro functions are outside the implemented subset.",
-              suggestion = "Assign a text value or use a scalar expression after '='.")
-  }
-  if (startsWith(value, "=")) {
+    value <- s2rparser::s2r_macro_function(substring(value, 2L), session$locals, session$globals,
+                                         call$span, call$macros)
+  } else if (startsWith(value, "=")) {
     evaluated <- s2r_eval(trimws(substring(value, 2L)), session, scalar_rows(session),
                           macros = call$macros)
     if (length(evaluated) != 1L) {

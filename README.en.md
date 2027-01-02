@@ -131,6 +131,8 @@ On x86-64 with GNU/Clang, `summarize` uses a C + SSE2 assembly kernel; other pla
 
 The version setting records the script context. Differences between Stata versions still need verification. General `.ado` execution, SSC installation, a Mata subset, graphics, and compatibility reporting are planned. Binary `.plugin` files, full Mata, and redistribution of proprietary Stata material are outside the project scope. The prototype is intended for trusted local inputs while isolation is being designed. [Prototype specification](docs/specs/m1-runtime.md) · [DTA writer reference](packages/s2rdta/man/s2r_write_dta.Rd) · [Security policy](SECURITY.md)
 
+The development branch adds extended macros, string and date expressions, versioned evaluation, synthetic DTA round trips for versions 8–15, in-memory frames, control flow, and authorized file output. Statistical scripts can run logistic regression, t tests, cross-tabulations, stored estimates, and Wald inference. See the [M1/M2 specification](docs/specs/m1-m2-runtime.md) for supported options and remaining acceptance checks.
+
 ## Architecture and roadmap
 
 | Package | Responsibility |
@@ -168,8 +170,8 @@ The code and documentation are licensed under the [Apache License 2.0](LICENSE).
 ```mermaid
 flowchart TD
     subgraph TECH["Technical track"]
-        M0["✅ M0 · Foundations & boundaries<br/>Stage 0 · v0.1.0"] --> M1["🟡 M1 · End-to-end prototype<br/>Stage 1 shipped · Stage 2 in progress"]
-        M1 --> M2["🟡 M2 · Data, primitives & estimation<br/>First Stage 3–5 subsets shipped"]
+        M0["✅ M0 · Foundations & boundaries<br/>Stage 0 · v0.1.0"] --> M1["🟡 M1 · End-to-end prototype<br/>Stage 1 released · Stage 2 pending merge"]
+        M1 --> M2["🟡 M2 · Data, primitives & estimation<br/>Core subsets implemented · External validation pending"]
         M2 --> M3["⬜ M3 · ado, content & Mata<br/>Stages 6–8"]
         M3 --> M4["⬜ M4 · Output, compatibility & release<br/>Stages 9–12"]
         M4 --> M5["⬜ M5–M8 · Later depth<br/>Stages 13–20"]

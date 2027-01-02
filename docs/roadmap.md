@@ -18,8 +18,8 @@ last_updated: 2027-01-02
 | 里程碑 | 阶段 | 目标 | 状态 |
 |---|---|---|---|
 | M0 基础与边界 | 0 | 立项、硬边界、指标、许可证与工作流就绪 | 已交付（v0.1.0 基线） |
-| M1 端到端原型 | 1–2 | 用最小垂直切片验证架构，再固化解析器与运行时 | 进行中（阶段 1 已交付） |
-| M2 数据、原语与估计 | 3–5 | 数据模型/I/O、原语命令、估计框架与高频统计 | 进行中（DTA、数据管理首批子集、摘要、OLS 与工作台原型） |
+| M1 端到端原型 | 1–2 | 用最小垂直切片验证架构，再固化解析器与运行时 | 阶段 1 已发布，阶段 2 已实现并有回归测试 |
+| M2 数据、原语与估计 | 3–5 | 数据模型/I/O、原语命令、估计框架与高频统计 | 实现主要子集，外部历史文件与真实语料待验收 |
 | M3 ado、内容与 Mata | 6–8 | ado 解释器与包管理、内容兼容、Mata 子集 | 未开始 |
 | M4 输出、兼容性与发布 | 9–12 | 图形输出、兼容性报告、测试/性能、治理与 1.0 准备 | 未开始 |
 
@@ -56,6 +56,7 @@ last_updated: 2027-01-02
 
 - 固化宏预处理器、AST、表达式求值、`if/in/by`、`quietly/capture`、错误码、`version/set` 和日志。
 - 以纯 R 起步，建立可独立测试的解析与求值边界；性能热点留待阶段 11 评估 Rcpp。
+- 扩展宏、字符串与日期函数、版本 4 幂优先级及诊断已有独立测试。[语言契约](specs/m1-m2-runtime.md#m1-解析与执行)
 
 **M1 退出条件**：
 
@@ -75,6 +76,7 @@ last_updated: 2027-01-02
 - `s2r_data`、`.dta` 全版本读写、与 `data.frame` 双向转换、值标签、format、notes、扩展缺失、strL、日期时间与 frames 子集。
 - `merge/append/reshape` 的 Stata 语义和元数据传播；完成 `haven` 与自研解析器的边界研究。
 - 已实现本地 R 侧读写接口与版本 14 的往返测试。实际格式和元数据覆盖由 [DTA 读写规格](specs/m1-runtime.md#阶段-3-的首个交付) 记录。
+- 新增 DTA 8–15 合成往返矩阵和版本 16 以上的内存帧子集。外部历史 DTA 和旧编码验证保持开放。[DTA 适配器边界](decisions/0007-dta-adapter-boundary.md)
 - 已实现按变量名追加、按键合并及长宽格式转换的首批子集。各命令的语法、元数据规则和测试见 [append](specs/append.md)、[merge](specs/merge.md) 和 [reshape](specs/reshape.md)。
 - 已实现 `count`、`sort`、`keep` 和 `drop` 的首批子集，覆盖 `if/in` 选行、稳定排序和列选择；规则见 [数据整理命令规格](specs/data-shaping.md)。
 
@@ -82,11 +84,13 @@ last_updated: 2027-01-02
 
 - 优先实现：`use/save/describe/list/summarize/count`、`generate/replace/drop/keep/rename/recode`、`merge/append/reshape/egen/sort/bysort`。
 - 控制流与程序基础：`if/foreach/forvalues/while`、`log/file/postfile`、`program define/syntax/args/return/ereturn`。
+- 已实现以上命令的声明子集和授权写入。下一验收项是按许可与固定版本审核真实语料并生成调用频率。[数据原语](specs/data-primitives.md) · [控制流](specs/control-flow.md) · [文件输出](specs/file-primitives.md)
 
 ### 阶段 5：估计框架与核心统计
 
 - 建立统一估计对象：`e(b)`、`e(V)`、`e(sample)`、`r()`、`estimates store/restore`、`predict` 与 `test/lincom` 子集。
 - 实现并验证 `regress/logit/ttest/tabulate`；`margins/outreg2/estout` 优先通过 ado 解释器运行。
+- 已加入 Logit、t 检验与列联表的独立数值断言，以及 OLS 和 Logit 共用估计对象的 Wald 推断测试。[核心统计](specs/core-statistics.md) · [估计与数据帧](specs/m1-m2-runtime.md#m2-数据帧写入和估计)
 
 **M2 退出条件**：
 
