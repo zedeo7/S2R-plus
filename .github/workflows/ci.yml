@@ -55,7 +55,7 @@ jobs:
 
       - name: Install R dependencies
         shell: Rscript {0}
-        run: install.packages(c("haven", "testthat"))
+        run: install.packages(c("haven", "testthat", "shiny", "readr"))
 
       - name: Build and check R packages
-        run: Rscript tools/check_r_packages.R
+        run: Rscript tools/check_r_packages.R --workbench

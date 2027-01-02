@@ -11,7 +11,9 @@
 
 S2R+ is an independent Stata source compatibility runtime. It parses local `.do` files, expands macros one statement at a time, and runs supported commands in R. The current prototype reads local `.dta` data, creates and replaces variables, computes summaries, fits ordinary least squares models, and generates predictions. The runtime runs without a Stata installation.
 
-The long-term goal is to replace complete Stata analysis workflows with R. A planned bilingual, no-code workbench will guide beginners through data import, cleaning, analysis, visualization, reporting, and project replay. It will share the R computation engine with the script migration path. Source compatibility, workflow replacement, and completion of beginner tasks will each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
+The long-term goal is to replace complete Stata analysis workflows with R. The first bilingual, no-code workbench covers import, cleaning, analysis, visualization, and reports. Later phases add project replay and script migration. The workbench and compatibility runtime share the R computation engine. Source compatibility, workflow replacement, and completion of beginner tasks each have their own evidence. [Product roadmap (Chinese)](docs/product-roadmap.md) · [ADR-0003 (Chinese)](docs/decisions/0003-r-first-analysis-system.md)
+
+Phases 21–28 plan SPSS and SAS data import, `.sps`/`.sas` source preflight, and verified command subsets in the same workbench. [Multi-source roadmap (Chinese)](docs/multi-source-roadmap.md)
 
 > [!IMPORTANT]
 > **Pre-alpha · M1 prototype.** Test coverage defines the current compatibility scope. Use synthetic data and trusted scripts to evaluate migration. For research or production results, verify numerical output and behavior against the original workflow. [M1 prototype specification](docs/specs/m1-runtime.md)
@@ -37,6 +39,14 @@ for (package in packages) {
 ```
 
 ## Run a complete example
+
+### Use the graphical workbench
+
+After installing the R packages above, run `install.packages(c("shiny", "readr"), repos = "https://cloud.r-project.org")` in R. Run `Rscript tools/run_workbench.R` from the repository root to open the local workbench in your browser. In RStudio, you can also open `apps/workbench/app.R` and click **Run App**.
+
+Choose **Import, Clean, Analyze, and Report** in the app. Load the practice data or a local CSV or DTA file, preview and apply cleaning, then run a summary or linear regression. Download a standalone HTML report and the cleaned CSV. [Prototype scope and test data (Chinese)](docs/specs/beginner-workbench.md)
+
+### Run a script in R
 
 The R code below creates a synthetic dataset and a do-file in a temporary directory. The regression uses the first five rows and predicts across all six.
 

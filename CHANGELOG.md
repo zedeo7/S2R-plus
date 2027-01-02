@@ -6,6 +6,7 @@
 
 ### Added
 
+- 本地双语入门工作台，提供 CSV/DTA 导入、清洗预览与撤销、描述统计和 OLS，以及 HTML 报告与清洗数据下载。[工作台规格](docs/specs/beginner-workbench.md)
 - 零基础数据分析系统的产品路线图与 ADR-0003，定义 R 计算内核、双语零代码工作台、完整工作流替代和产品验收门槛。[产品路线图](docs/product-roadmap.md)
 - 阶段 3 数据管理子集，包含本地 DTA 的 `append`、按键 `merge` 和长宽格式 `reshape`。[规格和测试范围](docs/roadmap.md#阶段-3数据模型与-io)
 - 阶段 1 源码原型，包括五个 R 包、本地 DTA、宏展开、生成与替换、摘要、OLS、预测和结构化诊断。

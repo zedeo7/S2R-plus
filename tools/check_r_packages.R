@@ -51,6 +51,12 @@ main <- function() {
     }
     run("INSTALL", "-l", shQuote(lib), shQuote(archive))
   }
+  if ("--workbench" %in% commandArgs(trailingOnly = TRUE)) {
+    setwd(root)
+    rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+    status <- system2(rscript, "apps/workbench/tests/workbench.R")
+    if (status != 0L) stop("Workbench checks failed with status ", status, call. = FALSE)
+  }
 }
 
 main()
